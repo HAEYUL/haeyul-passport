@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getPassportData, updateReferralSource, type PassportData } from '@/app/actions';
 import { REFERRAL_SOURCE_OPTIONS, type ReferralSourceKey } from '@/lib/referralSource';
+import Icon from '@/components/Icon';
 import { STORE_NAMES, IS_SINGLE_STORE } from '@/lib/storeAccents';
 import { getTierUpDefinition } from '@/lib/tiers';
 import { SIGNUP_COUPON_VALID_MONTHS } from '@/lib/constants';
@@ -56,7 +57,7 @@ export default function WelcomeScreen() {
 
   return (
     <main className="flex flex-col min-h-screen px-5 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-4">
+      <div className="w-full max-w-[440px] md:max-w-[940px] mx-auto space-y-5">
         {/* 첫 기록 축하 */}
         <div className="text-center space-y-3">
           <div className="w-16 h-16 mx-auto rounded-full bg-[#2D5A3D] flex items-center justify-center shadow-lg">
@@ -64,7 +65,7 @@ export default function WelcomeScreen() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#2D5A3D]">방문여권이 발급되었어요</h1>
+          <h1 className="font-serif text-[26px] font-bold text-[#1C3A27]">방문여권이 발급되었어요</h1>
           <p className="text-[17px] font-medium text-[#333331] leading-relaxed">
             <span className="font-extrabold text-[#2D5A3D]">{data.customer.name}</span> 고객님, 반갑습니다.
             {firstStoreName && (
@@ -76,11 +77,15 @@ export default function WelcomeScreen() {
           </p>
         </div>
 
+        <div className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0">
+        <div className="space-y-4">
         {/* 등급 + 세 매장 도장 (한 매장만 운영할 때는 도장 칸 없이 등급만) */}
-        <section className="bg-white rounded-2xl p-4 shadow-sm border-2 border-[#A8A296] space-y-3">
+        <section className="green-band rounded-[20px] p-5 space-y-4">
           <div className="flex items-center gap-3">
-            <Image src={tier.iconSrc} alt="" width={44} height={44} />
-            <p className="text-lg font-bold text-[#1F4A2E]">
+            <span className="grid h-14 w-14 flex-shrink-0 place-items-center rounded-2xl bg-[#FBF8F0]">
+              <Image src={tier.iconSrc} alt="" width={44} height={44} />
+            </span>
+            <p className="text-lg font-bold text-[#F9F5EA]">
               {tier.label} · {data.customer.visit_count <= 1 ? '첫 번째 방문' : `총 ${data.customer.visit_count}회 방문`}
             </p>
           </div>
@@ -89,31 +94,37 @@ export default function WelcomeScreen() {
 
         {/* 가입 축하 할인권 — 가입 즉시 발급, 다음 방문부터 사용 */}
         {data.signupGift && (
-          <section className="bg-[#F1EAFB] border-2 border-[#D2BFF0] rounded-2xl p-4 space-y-0.5 text-center">
-            <p className="text-lg font-extrabold text-[#5B3A96]">
-              🎁 가입 축하 {data.signupGift.amount.toLocaleString()}원 할인권이 담겼어요
+          <section className="bg-[#FBF6E9] border border-[#D2B578] rounded-[18px] p-4 space-y-0.5 text-center">
+            <p className="text-lg font-extrabold text-[#7A5210]">
+              가입 축하 {data.signupGift.amount.toLocaleString()}원 할인권이 담겼어요
             </p>
-            <p className="text-[15px] font-semibold text-[#5B3A96]">
+            <p className="text-[15px] font-semibold text-[#7A5210]">
               다음 방문부터 {SIGNUP_COUPON_VALID_MONTHS}개월 동안 사용하실 수 있어요
             </p>
           </section>
         )}
 
         {/* 받을 수 있는 할인권 */}
-        <section className="bg-[#FFF3D6] border-2 border-[#DFBE5C] rounded-2xl p-4 space-y-1.5">
+        <section className="bg-white border border-[#D2B578] rounded-[18px] p-4 space-y-2 shadow-card">
           {nextCoupon && (
-            <p className="text-[17px] font-bold text-[#8A5800]">
-              🎫 {nextCoupon.visitsRemaining}번 더 오시면 {nextCoupon.amount.toLocaleString()}원 할인권
+            <p className="flex items-start gap-2.5 text-[17px] font-bold text-[#7A5210]">
+              <Icon name="ticket" size={22} className="mt-1 text-[#A8833F]" />
+              <span>
+              {nextCoupon.visitsRemaining}번 더 오시면 {nextCoupon.amount.toLocaleString()}원 할인권
               {nextTierUp && ` + ${nextTierUp.label} 등급`}
+              </span>
             </p>
           )}
           {!IS_SINGLE_STORE && allStoresGiftAmount && !data.allStoresGiftReceived && (
-            <p className="text-[17px] font-bold text-[#204A6E]">
-              🏅 세 매장 모두 오시면 {allStoresGiftAmount.toLocaleString()}원 완주 선물
+            <p className="flex items-start gap-2.5 text-[17px] font-bold text-[#204A6E]">
+              <Icon name="medal" size={22} className="mt-1" />
+              <span>세 매장 모두 오시면 {allStoresGiftAmount.toLocaleString()}원 완주 선물</span>
             </p>
           )}
         </section>
 
+        </div>
+        <div className="space-y-4">
         {/* 아직 안 가본 매장 소개 */}
         {otherStores.length > 0 && <StoreMealList title="다음엔 이런 한 끼도 있어요" storeNames={otherStores} />}
 
@@ -130,7 +141,7 @@ export default function WelcomeScreen() {
 
         {/* 다음에 QR 없이도 쉽게 열 수 있도록 — 가입 직후가 권하기 가장 좋은 때 */}
         {!isInstalledApp && (
-          <div className="bg-white rounded-2xl border-2 border-[#E0DCD0] p-4 space-y-2 text-center">
+          <div className="bg-white rounded-[18px] border border-[#E8E4DA] shadow-card p-4 space-y-2 text-center">
             <p className="text-[15px] font-semibold text-[#44443C]">
               다음에 더 쉽게 여권을 여시려면
             </p>
@@ -150,9 +161,9 @@ export default function WelcomeScreen() {
 
         {/* 해율을 알게 된 경로 (선택) — 한 번 누르면 바로 저장 */}
         {!data.customer.referral_source && (
-          <section className="bg-white rounded-2xl border-2 border-[#E0DCD0] p-4 space-y-3">
+          <section className="bg-white rounded-[18px] border border-[#E8E4DA] shadow-card p-4 space-y-3">
             {referralSaved ? (
-              <p className="text-center text-[17px] font-bold text-[#2D5A3D]">알려주셔서 감사합니다 😊</p>
+              <p className="text-center text-[17px] font-bold text-[#2D5A3D]">알려주셔서 감사합니다</p>
             ) : (
               <>
                 <p className="text-center text-[15px] font-semibold text-[#44443C]">
@@ -198,6 +209,9 @@ export default function WelcomeScreen() {
             )}
           </section>
         )}
+
+        </div>
+        </div>
 
         <div className="text-center">
           <Link href="/guide" className="inline-flex items-center min-h-[48px] px-4 text-base font-bold text-[#2D5A3D] underline">

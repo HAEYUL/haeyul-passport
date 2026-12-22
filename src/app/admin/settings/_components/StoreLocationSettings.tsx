@@ -129,7 +129,7 @@ export default function StoreLocationSettings() {
       {!editForm ? (
         <div className="h-64 rounded-2xl bg-[#E8E8E0] animate-pulse" />
       ) : (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] space-y-4">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] space-y-4">
           <div>
             <label className="block text-sm font-medium text-[#555] mb-1">위도 (latitude)</label>
             <input

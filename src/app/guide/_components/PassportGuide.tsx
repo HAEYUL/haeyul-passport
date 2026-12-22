@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { getRewardCatalog, getAllStoresGiftAmount, getSignupGiftAmount, type RewardRuleCatalogItem } from '@/app/actions';
 import { getAllTiers, getTierUpDefinition } from '@/lib/tiers';
 import BrandLogo from '@/components/BrandLogo';
+import Icon from '@/components/Icon';
 import { MAX_REWARDS_PER_PAYMENT, MAX_DISCOUNT_PERCENT_PER_TABLE, SIGNUP_COUPON_VALID_MONTHS } from '@/lib/constants';
 import { STORE_NAMES, IS_SINGLE_STORE } from '@/lib/storeAccents';
 
@@ -27,11 +28,11 @@ function getCatalogCardInfo(r: RewardRuleCatalogItem): {
   icon: ReactNode;
 } {
   if (r.isRepeating) {
-    return { kind: 'vip', label: null, icon: <span className="text-2xl leading-none">👑</span> };
+    return { kind: 'vip', label: null, icon: <Icon name="star" size={26} className="text-[#5B3A96]" /> };
   }
   const tier = getTierUpDefinition(r.thresholdVisits);
   if (tier?.key === 'vip') {
-    return { kind: 'vip', label: 'VIP 축하쿠폰', icon: <span className="text-2xl leading-none">👑</span> };
+    return { kind: 'vip', label: 'VIP 축하쿠폰', icon: <Icon name="star" size={26} className="text-[#5B3A96]" /> };
   }
   if (tier) {
     return {
@@ -40,7 +41,7 @@ function getCatalogCardInfo(r: RewardRuleCatalogItem): {
       icon: <Image src={tier.iconSrc} alt="" width={28} height={28} />,
     };
   }
-  return { kind: 'default', label: null, icon: <span className="text-2xl leading-none">🎫</span> };
+  return { kind: 'default', label: null, icon: <Icon name="ticket" size={26} className="text-[#8A5800]" /> };
 }
 
 export default function PassportGuide() {
@@ -61,7 +62,7 @@ export default function PassportGuide() {
 
   return (
     <main className="flex flex-col min-h-screen px-6 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-6">
+      <div className="w-full max-w-[440px] md:max-w-[940px] mx-auto space-y-6">
         {/* 뒤로 가기 */}
         <button
           onClick={() => router.back()}
@@ -78,7 +79,7 @@ export default function PassportGuide() {
         <header className="text-center space-y-3">
           <BrandLogo height={48} textClassName="text-xl" />
           <div>
-            <h1 className="text-xl font-bold text-[#2D5A3D]">이용 안내</h1>
+            <h1 className="font-serif text-2xl font-bold text-[#1C3A27]">이용 안내</h1>
             <p className="mt-1 text-[15px] font-medium text-[#55534A]">
               {IS_SINGLE_STORE ? (
                 <>{STORE_NAMES[0]}에서 쓰는 방문여권입니다.</>
@@ -95,10 +96,12 @@ export default function PassportGuide() {
           </div>
         </header>
 
+        {/* 넓은 화면에서는 두 단으로 나눠 보여줍니다 */}
+        <div className="space-y-7 md:columns-2 md:gap-8 md:space-y-0 [&>section]:md:mb-8 [&>section]:md:break-inside-avoid">
         {/* 등급 안내 */}
         <section className="space-y-3">
-          <h2 className="text-[17px] font-bold text-[#333331]">방문 등급</h2>
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E8E4DA] divide-y divide-[#F0EDE6]">
+          <h2 className="font-serif text-xl font-bold text-[#1C3A27]">방문 등급</h2>
+          <div className="bg-white rounded-2xl shadow-card border border-[#E8E4DA] divide-y divide-[#F0EDE6]">
             {tiers.map((tier, i) => {
               const next = tiers[i + 1];
               const rangeText = next
@@ -125,7 +128,7 @@ export default function PassportGuide() {
 
         {/* 방문 할인권 안내 */}
         <section className="space-y-3">
-          <h2 className="text-[17px] font-bold text-[#333331]">방문 할인권</h2>
+          <h2 className="font-serif text-xl font-bold text-[#1C3A27]">방문 할인권</h2>
           {!rewards ? (
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
@@ -171,9 +174,9 @@ export default function PassportGuide() {
         {/* 가입 축하 할인권 */}
         {signupGiftAmount && (
           <section className="space-y-3">
-            <h2 className="text-[17px] font-bold text-[#333331]">가입 축하 할인권</h2>
+            <h2 className="font-serif text-xl font-bold text-[#1C3A27]">가입 축하 할인권</h2>
             <div className="bg-[#F1EAFB] border-2 border-[#D2BFF0] rounded-xl px-4 py-3.5 flex items-center gap-3">
-              <span className="text-2xl leading-none">🎁</span>
+              <Icon name="gift" size={26} className="text-[#5B3A96]" />
               <div className="flex-1">
                 <p className="text-2xl font-extrabold text-[#5B3A96]">{signupGiftAmount.toLocaleString()}원</p>
                 <p className="text-[13px] font-bold text-[#5B3A96]">방문여권을 만들면 바로 드려요</p>
@@ -189,9 +192,9 @@ export default function PassportGuide() {
         {/* 세 매장 완주 선물 (한 매장만 운영할 때는 받을 수 없으므로 숨김) */}
         {!IS_SINGLE_STORE && allStoresGiftAmount && (
           <section className="space-y-3">
-            <h2 className="text-[17px] font-bold text-[#333331]">세 매장 완주 선물</h2>
+            <h2 className="font-serif text-xl font-bold text-[#1C3A27]">세 매장 완주 선물</h2>
             <div className="bg-[#EEF5FB] border-2 border-[#A9C8E4] rounded-xl px-4 py-3.5 flex items-center gap-3">
-              <span className="text-2xl leading-none">🏅</span>
+              <Icon name="medal" size={26} className="text-[#204A6E]" />
               <div className="flex-1">
                 <p className="text-2xl font-extrabold text-[#204A6E]">{allStoresGiftAmount.toLocaleString()}원</p>
                 <p className="text-[13px] font-bold text-[#204A6E]">세 매장을 모두 방문하면 한 번 드려요</p>
@@ -206,8 +209,8 @@ export default function PassportGuide() {
 
         {/* 할인권 사용 방법 */}
         <section className="space-y-3">
-          <h2 className="text-[17px] font-bold text-[#333331]">할인권 사용 방법</h2>
-          <ul className="bg-white rounded-2xl shadow-sm border border-[#E8E4DA] divide-y divide-[#F0EDE6] text-[15px] font-medium text-[#44443C]">
+          <h2 className="font-serif text-xl font-bold text-[#1C3A27]">할인권 사용 방법</h2>
+          <ul className="bg-white rounded-2xl shadow-card border border-[#E8E4DA] divide-y divide-[#F0EDE6] text-[15px] font-medium text-[#44443C]">
             <li className="px-4 py-3">
               {IS_SINGLE_STORE ? `${STORE_NAMES[0]}에서 사용하실 수 있어요.` : '세 매장 어디서나 사용하실 수 있어요.'}
             </li>
@@ -223,12 +226,14 @@ export default function PassportGuide() {
 
         {/* 방문여권 이용 안내 */}
         <section className="space-y-3">
-          <h2 className="text-[17px] font-bold text-[#333331]">방문여권 이용 안내</h2>
+          <h2 className="font-serif text-xl font-bold text-[#1C3A27]">방문여권 이용 안내</h2>
           <p className="text-[13px] font-medium text-[#6B6B5E] leading-relaxed">
             60일 이상 매장을 방문하지 않으시면, 다음 방문 시 성함·전화번호·생년월일을 다시 한번
             확인합니다. 확인만 해주시면 그동안 쌓인 방문 기록과 할인권은 그대로 유지됩니다.
           </p>
         </section>
+
+        </div>
 
         {/* 해율 이야기 — 등급 이름(새싹·푸른잎·나무·숲)에 담긴 뜻 */}
         <p className="pt-4 border-t border-[#E8E4DA] text-center text-[15px] font-medium text-[#6B6B5E] leading-relaxed">

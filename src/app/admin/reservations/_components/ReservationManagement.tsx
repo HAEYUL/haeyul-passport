@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import AdminNav from '../../_components/AdminNav';
+import AdminShell from '../../_components/AdminShell';
+import { tabPillClass, TabIcon } from '../../_components/TabPill';
+import Icon from '@/components/Icon';
 import {
   createReservationAndSendSms,
   resendReservationSms,
@@ -120,7 +122,7 @@ const RESERVATION_HOURS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const RESERVATION_MINUTES = ['00', '10', '20', '30', '40', '50'];
 
 const SELECT_CLASS =
-  'min-h-[44px] rounded-xl border-2 border-[#D4D0C8] bg-white px-2 text-base focus:border-[#2D5A3D] focus:outline-none';
+  'min-h-[44px] rounded-xl border-2 border-[#D4D0C8] bg-white px-1.5 text-base focus:border-[#2D5A3D] focus:outline-none';
 
 /**
  * 예약시간 고르기 — 휴대폰 기본 시계(동그란 시곗바늘) 대신 오전/오후 · 시 · 분 목록에서 고릅니다.
@@ -147,7 +149,7 @@ function TimeSelect({ idPrefix, value, onChange }: { idPrefix: string; value: st
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex items-center gap-1">
       <label htmlFor={`${idPrefix}-period`} className="sr-only">
         오전 또는 오후
       </label>
@@ -330,7 +332,7 @@ function ReservationCalendar({ year, month, items, selectedDate, onSelectDate, o
           ◀
         </button>
         <div className="text-center">
-          <p className="text-lg font-bold text-[#2D5A3D]">
+          <p className="font-serif text-lg font-bold text-[#1C3A27]">
             {year}년 {month}월
           </p>
           <p className="text-xs text-[#6B6B5E]">{items === null ? '불러오는 중...' : `예약 ${monthTotal}건 (취소 제외)`}</p>
@@ -368,7 +370,7 @@ function ReservationCalendar({ year, month, items, selectedDate, onSelectDate, o
               onClick={() => onSelectDate(date)}
               aria-pressed={selected}
               aria-label={`${month}월 ${day}일 예약 ${count}건`}
-              className={`min-h-[64px] rounded-xl border-2 p-1 flex flex-col items-center justify-start gap-1 transition-colors ${
+              className={`!min-h-[64px] lg:!min-h-[74px] rounded-xl border p-1 flex flex-col items-center justify-start gap-1 transition-colors ${
                 selected
                   ? 'border-[#2D5A3D] bg-[#F0F7F2]'
                   : isToday
@@ -402,7 +404,6 @@ function ReservationCalendar({ year, month, items, selectedDate, onSelectDate, o
             <p className="text-sm text-[#6B6B5E]">이 날은 예약이 없습니다.</p>
           ) : (
             <>
-              <p className="text-xs text-[#6B6B5E] sm:hidden">← 줄을 옆으로 밀면 나머지 내용이 보여요</p>
               <ul className="border-t border-[#F0EDE6] text-sm">{dayItems.map((r) => renderRow(r))}</ul>
             </>
           )}
@@ -426,21 +427,23 @@ interface ReservationRowProps {
   onToggleDeposit: (r: ReservationItem, paid: boolean) => void;
 }
 
-/** 예약 한 줄 — 줄마다 따로 옆으로 스크롤됩니다 (밀어 본 줄만 움직임) */
+/** 예약 한 건 — 좁은 화면은 카드, 넓은 화면은 한두 줄로 펼쳐집니다. 옆으로 밀지 않아도 모두 보입니다. */
 function ReservationRow({ r, busy, showDate = true, onEdit, onResend, onCancel, onRestore, onDelete, onToggleDeposit }: ReservationRowProps) {
   const cancelled = r.status === 'cancelled';
   const paid = Boolean(r.depositPaidAt);
   const checkboxId = `deposit-${r.id}${showDate ? '' : '-cal'}`;
+  const plainButton =
+    'px-2.5 sm:px-3.5 rounded-lg border border-[#D4D0C8] bg-white text-[#2D5A3D] font-semibold hover:bg-[#F5F5EC] disabled:opacity-40';
   return (
     <li
-      className={`overflow-x-auto border-b border-[#F0EDE6] ${cancelled ? 'text-[#9C988B]' : ''} ${paid && !cancelled ? 'bg-[#F4FAF5]' : ''}`}
+      className={`border-b border-[#F0EDE6] px-1 py-3 sm:px-2 ${cancelled ? 'text-[#76736A]' : ''} ${paid && !cancelled ? 'bg-[#F4FAF5]' : ''}`}
     >
-      <div className="flex w-max items-center gap-4 whitespace-nowrap py-2.5 pr-2">
-        {/* 입금 확인 — 줄 맨 앞, 손가락으로 누르기 쉽게 크게. 좁은 화면에서도 이름이 보이도록 글자 없이 체크박스만 */}
+      <div className="flex items-start gap-1.5 sm:gap-3">
+        {/* 입금 확인 — 맨 앞, 손가락으로 누르기 쉽게 크게 */}
         <label
           htmlFor={checkboxId}
           title={paid && r.depositPaidAt ? `입금 확인 ${formatSentAt(r.depositPaidAt)}` : '입금이 확인되면 체크해 주세요'}
-          className={`flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-lg ${busy ? 'opacity-50' : ''}`}
+          className={`flex min-h-[44px] min-w-[44px] flex-shrink-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg ${busy ? 'opacity-50' : ''}`}
         >
           <input
             id={checkboxId}
@@ -450,95 +453,84 @@ function ReservationRow({ r, busy, showDate = true, onEdit, onResend, onCancel, 
             onChange={(e) => onToggleDeposit(r, e.target.checked)}
             className="h-6 w-6 cursor-pointer accent-[#2D5A3D]"
           />
+          <span className="text-[11px] leading-none text-[#6B6B5E]" aria-hidden="true">
+            입금
+          </span>
           <span className="sr-only">{r.customerName}님 입금 확인</span>
         </label>
-        <span>
-          <span className="font-semibold">{r.customerName}</span>
-          {r.isPassportMember && (
-            <span className="ml-1.5 inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-[#F0F7F2] text-[#1F4A2E] border border-[#8FC49F]">
-              여권회원
-            </span>
-          )}
-        </span>
-        <span>
-          {showDate && (
-            <>
-              <span className="font-semibold">{formatReservationDate(r.reservedDate)}</span>{' '}
-            </>
-          )}
-          <span className={showDate ? '' : 'font-semibold'}>{formatReservationTime(r.reservedTime)}</span>
-          {cancelled && (
-            <span className="ml-1.5 inline-block px-2 py-0.5 rounded-full text-xs font-bold bg-[#F0EFE9] text-[#6B6B5E] border border-[#D4D0C8]">
-              취소
-            </span>
-          )}
-        </span>
-        <span>{r.phone}</span>
-        <span>{r.partySize}명</span>
-        {r.memo && (
-          <span className="max-w-[220px] truncate text-[#55534A]" title={r.memo}>
-            메모: {r.memo}
-          </span>
-        )}
-        <span>
-          {r.smsStatus === 'sent' && (
-            <span className="text-[#1F4A2E] font-semibold">✓ 발송 {r.smsSentAt && formatSentAt(r.smsSentAt)}</span>
-          )}
-          {r.smsStatus === 'failed' && (
-            <span className="text-[#B3261E] font-semibold" title={r.smsError ?? ''}>
-              ✕ 문자 실패
-            </span>
-          )}
-          {!r.smsStatus && <span className="text-[#6B6B5E]">문자 -</span>}
-        </span>
-        <span className="flex flex-nowrap gap-1.5">
-          {!cancelled && (
-            <>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-2.5">
+          <div className="min-w-0 flex-1 basis-[250px] space-y-0.5">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px]">
+              <span className="font-bold">
+                {showDate && `${formatReservationDate(r.reservedDate)} `}
+                {formatReservationTime(r.reservedTime)}
+              </span>
+              <span className={`font-bold ${cancelled ? '' : 'text-[#2D5A3D]'}`}>{r.customerName}</span>
+              <span>{r.partySize}명</span>
+              {r.isPassportMember && (
+                <span className="rounded-full border border-[#8FC49F] bg-[#F0F7F2] px-2 py-0.5 text-xs font-bold text-[#1F4A2E]">
+                  여권회원
+                </span>
+              )}
+              {cancelled && (
+                <span className="rounded-full border border-[#D4D0C8] bg-[#F0EFE9] px-2 py-0.5 text-xs font-bold text-[#6B6B5E]">
+                  취소
+                </span>
+              )}
+            </p>
+            <p className="flex flex-wrap gap-x-3 text-[15px]">
+              <span>{r.phone}</span>
+              {r.smsStatus === 'sent' && (
+                <span className="font-semibold text-[#1F4A2E]">✓ 발송 {r.smsSentAt && formatSentAt(r.smsSentAt)}</span>
+              )}
+              {r.smsStatus === 'failed' && (
+                <span className="font-semibold text-[#B3261E]" title={r.smsError ?? ''}>
+                  ✕ 문자 실패
+                </span>
+              )}
+              {!r.smsStatus && <span className="text-[#6B6B5E]">문자 -</span>}
+            </p>
+            {r.memo && <p className="text-[15px] text-[#55534A]">메모: {r.memo}</p>}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {!cancelled && (
+              <>
+                <button type="button" onClick={() => onEdit(r)} disabled={busy} className={plainButton}>
+                  수정
+                </button>
+                <button type="button" onClick={() => onResend(r)} disabled={busy} className={plainButton}>
+                  문자재전송
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onCancel(r)}
+                  disabled={busy}
+                  className="px-2.5 sm:px-3.5 rounded-lg border border-[#F0D4B8] bg-white text-[#B3261E] font-semibold hover:bg-[#FFF8F0] disabled:opacity-40"
+                >
+                  취소
+                </button>
+              </>
+            )}
+            {cancelled && (
               <button
                 type="button"
-                onClick={() => onEdit(r)}
+                onClick={() => onRestore(r)}
                 disabled={busy}
-                className="px-3 py-1.5 rounded-lg border border-[#D4D0C8] text-[#2D5A3D] font-semibold hover:bg-[#F5F5EC] disabled:opacity-40"
+                className="px-2.5 sm:px-3.5 rounded-lg border border-[#8FC49F] bg-[#F0F7F2] text-[#1F4A2E] font-semibold hover:bg-[#E3F0E7] disabled:opacity-40"
               >
-                수정
+                취소 복구
               </button>
-              <button
-                type="button"
-                onClick={() => onResend(r)}
-                disabled={busy}
-                className="px-3 py-1.5 rounded-lg border border-[#D4D0C8] text-[#2D5A3D] font-semibold hover:bg-[#F5F5EC] disabled:opacity-40"
-              >
-                문자재전송
-              </button>
-              <button
-                type="button"
-                onClick={() => onCancel(r)}
-                disabled={busy}
-                className="px-3 py-1.5 rounded-lg border border-[#F0D4B8] text-[#B3261E] font-semibold hover:bg-[#FFF8F0] disabled:opacity-40"
-              >
-                취소
-              </button>
-            </>
-          )}
-          {cancelled && (
+            )}
             <button
               type="button"
-              onClick={() => onRestore(r)}
+              onClick={() => onDelete(r)}
               disabled={busy}
-              className="px-3 py-1.5 rounded-lg border border-[#8FC49F] bg-[#F0F7F2] text-[#1F4A2E] font-semibold hover:bg-[#E3F0E7] disabled:opacity-40"
+              className="px-2.5 sm:px-3.5 rounded-lg bg-[#FBEAEA] border border-[#E8B4B0] text-[#8A241A] font-semibold hover:bg-[#F6DCDA] disabled:opacity-40"
             >
-              취소 복구
+              삭제
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => onDelete(r)}
-            disabled={busy}
-            className="px-3 py-1.5 rounded-lg bg-[#FBEAEA] border border-[#E8B4B0] text-[#8A241A] font-semibold hover:bg-[#F6DCDA] disabled:opacity-40"
-          >
-            삭제
-          </button>
-        </span>
+          </div>
+        </div>
       </div>
     </li>
   );
@@ -785,20 +777,18 @@ export default function ReservationManagement({ isOwner }: { isOwner: boolean })
   const preview = template ? previewMessage(template.body, form) : '';
 
   return (
-    <main className="flex flex-col min-h-screen px-6 py-8">
-      <div className="w-full max-w-5xl mx-auto space-y-6">
-        <header className="space-y-1">
-          <h1 className="text-2xl font-bold text-[#2D5A3D]">예약관리</h1>
-          <p className="text-sm text-[#6B6B5E]">
-            전화 예약을 입력하고 예약 안내 문자(장문)를 보냅니다. 예약자 명단은 여권 회원과 따로 보관되며, 예약 안내 목적으로만 씁니다.
-          </p>
-        </header>
-
-        <AdminNav active="reservations" isManager={!isOwner} />
+    <>
+    <AdminShell
+      active="reservations"
+      isManager={!isOwner}
+      eyebrow="RESERVATIONS"
+      title="예약관리"
+      description="전화 예약을 입력하고 예약 안내 문자(장문)를 보냅니다. 예약자 명단은 여권 회원과 따로 보관되며, 예약 안내 목적으로만 씁니다."
+    >
 
         {/* 1. 예약 입력 · 문자 보내기 */}
-        <section className="bg-white rounded-2xl border-2 border-[#E0DCD0] p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#2D5A3D]">예약 입력 · 안내 문자 보내기</h2>
+        <section className="bg-white rounded-2xl border border-[#E8E4DA] shadow-card p-4 sm:p-6 space-y-4">
+          <h2 className="font-serif text-lg font-bold text-[#1C3A27]">예약 입력 · 안내 문자 보내기</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="space-y-4">
               <ReservationFields form={form} onChange={setForm} idPrefix="new" />
@@ -806,7 +796,7 @@ export default function ReservationManagement({ isOwner }: { isOwner: boolean })
                 type="button"
                 onClick={handleSend}
                 disabled={sending || !template}
-                className="w-full min-h-[52px] rounded-xl bg-[#2D5A3D] text-white text-lg font-bold hover:bg-[#245032] disabled:bg-[#999]"
+                className="w-full !min-h-[52px] rounded-xl bg-[#2D5A3D] text-white text-lg font-bold hover:bg-[#245032] disabled:bg-[#999]"
               >
                 {sending ? '보내는 중...' : '문자 보내기'}
               </button>
@@ -830,16 +820,17 @@ export default function ReservationManagement({ isOwner }: { isOwner: boolean })
         </section>
 
         {/* 2. 예약자 명단 */}
-        <section className="bg-white rounded-2xl border-2 border-[#E0DCD0] p-6 space-y-4">
+        <section className="bg-white rounded-2xl border border-[#E8E4DA] shadow-card p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-[#2D5A3D]">예약자 명단</h2>
+            <h2 className="font-serif text-lg font-bold text-[#1C3A27]">예약자 명단</h2>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setView(view === 'list' ? 'calendar' : 'list')}
-                className="px-4 py-2 rounded-xl text-sm font-semibold bg-[#FFF3D6] text-[#8A5800] border-2 border-[#DFBE5C] hover:bg-[#FCE9BC]"
+                className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-full border border-[#DFBE5C] bg-[#FFF3D6] text-[14.5px] font-bold text-[#8A5800] hover:bg-[#FCE9BC]"
               >
-                {view === 'list' ? '📅 달력 보기' : '☰ 목록 보기'}
+                <Icon name={view === 'list' ? 'calendar' : 'list'} size={16} />
+                {view === 'list' ? '달력 보기' : '목록 보기'}
               </button>
               {view === 'list' && (
                 <>
@@ -856,9 +847,8 @@ export default function ReservationManagement({ isOwner }: { isOwner: boolean })
                     setItems(null);
                     setScope(key);
                   }}
-                  className={`px-4 py-2 rounded-xl text-sm font-semibold ${
-                    scope === key ? 'bg-[#2D5A3D] text-white' : 'bg-white text-[#2D5A3D] border-2 border-[#D4D0C8] hover:bg-[#F5F5EC]'
-                  }`}
+                  aria-pressed={scope === key}
+                  className={tabPillClass(scope === key)}
                 >
                   {label}
                 </button>
@@ -868,8 +858,9 @@ export default function ReservationManagement({ isOwner }: { isOwner: boolean })
                   type="button"
                   onClick={() => downloadReservationsCsv(visibleItems, scope)}
                   disabled={visibleItems.length === 0}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-[#2D5A3D] border-2 border-[#D4D0C8] hover:bg-[#F5F5EC] disabled:opacity-40"
+                  className={`${tabPillClass(false)} disabled:opacity-40`}
                 >
+                  <TabIcon name="save" active={false} />
                   엑셀 다운로드
                 </button>
               )}
@@ -942,8 +933,6 @@ export default function ReservationManagement({ isOwner }: { isOwner: boolean })
             </p>
           ) : (
             <div>
-              <p className="mb-2 text-xs text-[#6B6B5E] sm:hidden">← 줄을 옆으로 밀면 나머지 내용이 보여요</p>
-              {/* 한 줄에 한 예약 — 줄마다 따로 옆으로 스크롤됩니다 (밀어 본 줄만 움직임) */}
               <ul className="border-t border-[#F0EDE6] text-sm">
                 {visibleItems.map((r) => (
                   <ReservationRow key={r.id} r={r} busy={busyId === r.id} {...rowHandlers} />
@@ -960,13 +949,13 @@ export default function ReservationManagement({ isOwner }: { isOwner: boolean })
 
         {/* 3. 문구 수정 */}
         {isOwner && template && <TemplateEditor template={template} onSaved={loadTemplate} />}
-      </div>
+    </AdminShell>
 
       {/* 예약 수정 창 */}
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-8">
-          <div className="w-full max-w-xl bg-white rounded-2xl p-6 space-y-4 shadow-lg">
-            <h2 className="text-lg font-bold text-[#2D5A3D]">예약 수정</h2>
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/40 px-4 py-8 flex">
+          <div className="m-auto w-full max-w-xl bg-white rounded-2xl p-4 sm:p-6 space-y-4 shadow-lg">
+            <h2 className="font-serif text-lg font-bold text-[#1C3A27]">예약 수정</h2>
             <ReservationFields
               form={editing.form}
               onChange={(next) => setEditing({ ...editing, form: next })}
@@ -994,7 +983,7 @@ export default function ReservationManagement({ isOwner }: { isOwner: boolean })
           </div>
         </div>
       )}
-    </main>
+    </>
   );
 }
 
@@ -1045,14 +1034,14 @@ function TemplateEditor({ template, onSaved }: { template: ReservationSmsTemplat
   });
 
   return (
-    <section className="bg-white rounded-2xl border-2 border-[#E0DCD0] p-6 space-y-4">
+    <section className="bg-white rounded-2xl border border-[#E8E4DA] shadow-card p-4 sm:p-6 space-y-4">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="w-full flex items-center justify-between text-left"
       >
-        <span className="text-lg font-bold text-[#2D5A3D]">예약 안내 문자 문구 수정</span>
+        <span className="font-serif text-lg font-bold text-[#1C3A27]">예약 안내 문자 문구 수정</span>
         <span className="text-sm font-semibold text-[#2D5A3D]">{open ? '접기 ▲' : '펼치기 ▼'}</span>
       </button>
 

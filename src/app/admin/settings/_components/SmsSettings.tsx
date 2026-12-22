@@ -45,9 +45,9 @@ export default function SmsSettings() {
 
   return (
     <div className="space-y-6">
-      <section className="bg-white rounded-2xl border-2 border-[#E0DCD0] p-6 space-y-4">
+      <section className="bg-white rounded-2xl border border-[#E8E4DA] shadow-card p-4 sm:p-6 space-y-4">
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-[#2D5A3D]">1. 알리고 연결 확인</h2>
+          <h2 className="font-serif text-lg font-bold text-[#1C3A27]">1. 알리고 연결 확인</h2>
           <p className="text-sm text-[#6B6B5E] leading-relaxed">
             문자를 보내지 않고 연결만 확인합니다. 알리고는 미리 등록한 IP에서만 발송을 받아요.
             아래 &lsquo;나가는 IP&rsquo;가 알리고에 등록된 IP여야 합니다.
@@ -97,9 +97,9 @@ export default function SmsSettings() {
         )}
       </section>
 
-      <section className="bg-white rounded-2xl border-2 border-[#E0DCD0] p-6 space-y-4">
+      <section className="bg-white rounded-2xl border border-[#E8E4DA] shadow-card p-4 sm:p-6 space-y-4">
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-[#2D5A3D]">2. 테스트 문자 보내기</h2>
+          <h2 className="font-serif text-lg font-bold text-[#1C3A27]">2. 테스트 문자 보내기</h2>
           <p className="text-sm text-[#6B6B5E] leading-relaxed">
             입력한 번호로 &ldquo;[해율여권] 문자 발송 테스트입니다.&rdquo; 문자 1건을 실제로 보냅니다.
           </p>

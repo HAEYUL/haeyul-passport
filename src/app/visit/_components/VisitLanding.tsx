@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react';
 import RegisterForm from './RegisterForm';
 import LoginForm from './LoginForm';
+import Icon from '@/components/Icon';
 import BrandLogo from '@/components/BrandLogo';
 import { getCurrentPositionWithRetry, type GeoCoords } from '@/lib/geolocation';
 import { STORE_NAMES, STORE_ACCENTS, DEFAULT_STORE_ACCENT, IS_SINGLE_STORE, BRAND_SUBTITLE } from '@/lib/storeAccents';
@@ -59,7 +60,7 @@ export default function VisitLanding({ storeName, isOpen, signupGiftAmount }: Vi
 
   return (
     <main className="flex flex-col items-center justify-center min-h-screen px-6 py-10">
-      <div className="w-full max-w-sm text-center space-y-6">
+      <div className="w-full max-w-[440px] md:max-w-[940px] text-center space-y-6">
         {/* 상단: 로고 + 타이틀 */}
         <header className="space-y-2">
           {/* 로고 글자("해율푸드여권")가 제목을 대신합니다 */}
@@ -77,11 +78,13 @@ export default function VisitLanding({ storeName, isOpen, signupGiftAmount }: Vi
           </p>
         )}
 
+        {/* 넓은 화면에서는 매장 안내와 가입 버튼을 좌우로 나란히 */}
+        <div className="space-y-6 md:grid md:grid-cols-2 md:items-center md:gap-8 md:space-y-0">
         {/* 매장 안내 — 세 매장이면 방문기록이 한 여권에 함께 쌓인다는 사실만 짧게,
             한 매장(시범 운영)이면 그 매장과 여권이 하는 일을 한 줄로 보여줍니다 */}
-        <section className="bg-white rounded-2xl border-2 border-[#E0DCD0] px-4 py-4 space-y-3">
+        <section className="green-band rounded-[20px] px-4 py-5 md:px-6 md:py-7 space-y-3.5">
           {!IS_SINGLE_STORE && (
-            <p className="text-[17px] font-bold text-[#2C2C2C] leading-snug">
+            <p className="font-serif text-xl font-bold text-[#F9F5EA] leading-snug">
               세 매장 방문기록이 함께 쌓여요
             </p>
           )}
@@ -93,7 +96,7 @@ export default function VisitLanding({ storeName, isOpen, signupGiftAmount }: Vi
               return (
                 <li
                   key={name}
-                  className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl py-2.5 px-3 border-l-[6px] text-center"
+                  className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl py-3 px-3 border-l-[6px] text-center"
                   style={{ backgroundColor: accent.bg, borderLeftColor: accent.border }}
                 >
                   <span className="text-base font-medium" style={{ color: accent.text }}>
@@ -113,24 +116,26 @@ export default function VisitLanding({ storeName, isOpen, signupGiftAmount }: Vi
             })}
           </ul>
           {IS_SINGLE_STORE ? (
-            <p className="text-base font-bold text-[#2D5A3D] leading-snug">
+            <p className="text-base font-bold text-[#ECD9AE] leading-snug">
               방문할 때마다 여권에 기록되고<br />
               할인권이 차곡차곡 쌓여요
             </p>
           ) : (
-            <p className="text-lg font-extrabold text-[#2D5A3D]">
+            <p className="text-lg font-bold text-[#ECD9AE]">
               음식은 달라도, 정성은 같습니다.
             </p>
           )}
         </section>
 
+        <div className="space-y-5">
         {/* 가입 즉시 혜택 — 가입을 망설이는 손님에게 잘 보이도록 가입 버튼 바로 위에 둡니다 (운영시간 밖에도 안내) */}
         {signupGiftAmount && (
-          <div className="rounded-2xl border-2 border-[#D2BFF0] bg-[#F1EAFB] px-4 py-3 space-y-0.5">
-            <p className="text-lg font-extrabold text-[#5B3A96]">
-              🎁 지금 가입하면 {signupGiftAmount.toLocaleString()}원 할인권을 드려요
+          <div className="rounded-[18px] border border-[#D2B578] bg-[#FBF6E9] px-4 py-3.5 space-y-0.5">
+            <p className="text-lg font-extrabold text-[#7A5210]">
+              <Icon name="gift" size={22} className="mr-1.5 -mt-1 inline-block text-[#A8833F]" />
+              지금 가입하면 {signupGiftAmount.toLocaleString()}원 할인권을 드려요
             </p>
-            <p className="text-sm font-semibold text-[#5B3A96]">
+            <p className="text-[15px] font-semibold text-[#7A5210]">
               다음 방문부터 {SIGNUP_COUPON_VALID_MONTHS}개월 동안 사용하실 수 있어요
             </p>
           </div>
@@ -185,6 +190,8 @@ export default function VisitLanding({ storeName, isOpen, signupGiftAmount }: Vi
             </div>
           </>
         )}
+        </div>
+        </div>
       </div>
     </main>
   );

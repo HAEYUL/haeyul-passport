@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { getRewardUsageByPeriod, type RewardUsageByPeriodResult } from '@/app/admin/actions';
 import { getTodayKST, getMonthRange, startOfWeekKST, addDaysToDateString, addMonthsToDateString, formatDateKR } from '@/lib/utils';
 import StoreFilterBar from '../../_components/StoreFilterBar';
+import TabPill from '../../_components/TabPill';
+import Icon from '@/components/Icon';
 
 type PeriodType = 'week' | 'month' | 'custom';
 
@@ -24,20 +26,6 @@ function downloadCsv(filename: string, headers: string[], rows: string[][]) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-}
-
-function PeriodTab({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-200 ${
-        active ? 'bg-[#2D5A3D] text-white' : 'bg-white text-[#2D5A3D] border-2 border-[#D4D0C8] hover:bg-[#F5F5EC]'
-      }`}
-    >
-      {label}
-    </button>
-  );
 }
 
 /** 이번 주(월~일)/이번 달/직접 선택 기간을 고르면, 매장별·금액별 할인권 "사용" 수량과
@@ -114,7 +102,7 @@ export default function RewardReconciliation() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <PeriodTab
+        <TabPill
           label="이번 주"
           active={periodType === 'week'}
           onClick={() => {
@@ -122,7 +110,7 @@ export default function RewardReconciliation() {
             setWeekOffset(0);
           }}
         />
-        <PeriodTab
+        <TabPill
           label="이번 달"
           active={periodType === 'month'}
           onClick={() => {
@@ -130,7 +118,7 @@ export default function RewardReconciliation() {
             setMonthOffset(0);
           }}
         />
-        <PeriodTab label="직접 선택" active={periodType === 'custom'} onClick={() => setPeriodType('custom')} />
+        <TabPill label="직접 선택" active={periodType === 'custom'} onClick={() => setPeriodType('custom')} />
       </div>
 
       {periodType === 'week' && (
@@ -226,8 +214,8 @@ export default function RewardReconciliation() {
           {data.amounts.length === 0 ? (
             <p className="text-sm text-[#8C8C80] py-4 text-center">선택하신 기간에 사용된 할인권이 없습니다.</p>
           ) : (
-            <div className="overflow-x-auto bg-white rounded-2xl border border-[#E8E4DA]">
-              <table className="w-full text-sm min-w-[420px]">
+            <div className="rtable-sm overflow-x-auto bg-white rounded-2xl border border-[#E8E4DA]">
+              <table className="rtable w-full text-sm min-w-[420px]">
                 <thead>
                   <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
                     <th className="px-4 py-3 font-medium">금액</th>
@@ -244,41 +232,41 @@ export default function RewardReconciliation() {
                     const counts = data.stores.map((s) => s.byAmount.find((b) => b.amount === amount)?.count ?? 0);
                     const rowTotal = counts.reduce((sum, c) => sum + c, 0);
                     return (
-                      <tr key={amount} className="border-b border-[#F0EDE6] last:border-0">
-                        <td className="px-4 py-3 whitespace-nowrap text-[#333] font-semibold">
+                      <tr key={amount} className="border-b border-[#F0EDE6] last:border-b-0">
+                        <td className="rt-title px-4 py-3 whitespace-nowrap text-[#333] font-semibold">
                           {amount.toLocaleString()}원
                         </td>
                         {counts.map((c, i) => (
-                          <td key={data.stores[i].storeId} className="px-4 py-3 text-right text-[#333]">
+                          <td key={data.stores[i].storeId} data-label={data.stores[i].storeName} className="px-4 py-3 text-right text-[#333]">
                             {c}건
                           </td>
                         ))}
                         {data.stores.length > 1 && (
-                          <td className="px-4 py-3 text-right font-semibold text-[#2D5A3D]">{rowTotal}건</td>
+                          <td data-label="합계" className="px-4 py-3 text-right font-semibold text-[#2D5A3D]">{rowTotal}건</td>
                         )}
                       </tr>
                     );
                   })}
                   <tr className="border-t-2 border-[#E8E4DA] bg-[#F8F7F2] font-semibold">
-                    <td className="px-4 py-3 text-[#333]">합계(건수)</td>
+                    <td className="rt-title px-4 py-3 text-[#333]">합계(건수)</td>
                     {data.stores.map((s) => (
-                      <td key={s.storeId} className="px-4 py-3 text-right text-[#333]">
+                      <td key={s.storeId} data-label={s.storeName} className="px-4 py-3 text-right text-[#333]">
                         {s.totalCount}건
                       </td>
                     ))}
                     {data.stores.length > 1 && (
-                      <td className="px-4 py-3 text-right text-[#2D5A3D]">{grandTotalCount}건</td>
+                      <td data-label="합계" className="px-4 py-3 text-right text-[#2D5A3D]">{grandTotalCount}건</td>
                     )}
                   </tr>
                   <tr className="bg-[#FFF3D6] font-semibold">
-                    <td className="px-4 py-3 text-[#8A5800]">합계(할인금액)</td>
+                    <td className="rt-title px-4 py-3 text-[#8A5800]">합계(할인금액)</td>
                     {data.stores.map((s) => (
-                      <td key={s.storeId} className="px-4 py-3 text-right text-[#8A5800]">
+                      <td key={s.storeId} data-label={s.storeName} className="px-4 py-3 text-right text-[#8A5800]">
                         {s.totalAmount.toLocaleString()}원
                       </td>
                     ))}
                     {data.stores.length > 1 && (
-                      <td className="px-4 py-3 text-right text-[#8A5800]">{grandTotalAmount.toLocaleString()}원</td>
+                      <td data-label="합계" className="px-4 py-3 text-right text-[#8A5800]">{grandTotalAmount.toLocaleString()}원</td>
                     )}
                   </tr>
                 </tbody>
@@ -293,7 +281,8 @@ export default function RewardReconciliation() {
             className="px-5 py-3 rounded-xl text-sm font-semibold bg-white text-[#2D5A3D] border border-[#E8E4DA]
                        hover:bg-[#F5F5EC] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-sm"
           >
-            📊 이 표 엑셀로 저장
+            <Icon name="save" size={16} className="inline-block mr-1.5 -mt-0.5 text-[#A8833F]" />
+            이 표 엑셀로 저장
           </button>
         </>
       )}

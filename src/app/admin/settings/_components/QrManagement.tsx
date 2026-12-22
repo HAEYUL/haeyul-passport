@@ -152,7 +152,7 @@ export default function QrManagement() {
       {!status ? (
         <div className="h-64 rounded-2xl bg-[#E8E8E0] animate-pulse" />
       ) : (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] space-y-5">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] space-y-5">
           <div className="flex flex-col items-center gap-3">
             {qrError ? (
               <div className="w-60 h-60 flex items-center justify-center bg-[#FFF8F0] border border-[#F0D4B8] rounded-xl text-sm text-[#996633] text-center px-4">

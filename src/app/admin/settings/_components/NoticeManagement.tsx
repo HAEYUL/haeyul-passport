@@ -151,9 +151,9 @@ export default function NoticeManagement() {
       )}
 
       {/* 작성/수정 폼 */}
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] space-y-4">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-[#2D5A3D]">
+          <h3 className="text-base font-serif font-bold text-[#1C3A27]">
             {editingId ? '알림/이벤트 수정' : '새 알림/이벤트 작성'}
           </h3>
           {editingId && (
@@ -245,7 +245,7 @@ export default function NoticeManagement() {
 
       {/* 작성 이력 */}
       <div className="space-y-3">
-        <h3 className="text-base font-bold text-[#2D5A3D] px-1">작성 이력</h3>
+        <h3 className="text-base font-serif font-bold text-[#1C3A27] px-1">작성 이력</h3>
 
         {!notices ? (
           <div className="space-y-2">
@@ -254,7 +254,7 @@ export default function NoticeManagement() {
             ))}
           </div>
         ) : notices.length === 0 ? (
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] text-center">
             <p className="text-[15px] text-[#6B6B5E]">아직 작성된 알림/이벤트가 없습니다.</p>
           </div>
         ) : (
@@ -262,7 +262,7 @@ export default function NoticeManagement() {
             const status = getNoticeStatus(notice);
             const canEndNow = status === 'ongoing' || status === 'scheduled';
             return (
-              <div key={notice.id} className="bg-white rounded-2xl p-4 shadow-sm border border-[#E8E4DA] space-y-2">
+              <div key={notice.id} className="bg-white rounded-2xl p-4 shadow-card border border-[#E8E4DA] space-y-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { adminLogin } from '@/app/admin/actions';
-import BrandLogo from '@/components/BrandLogo';
 
 export default function AdminLoginForm() {
   const [username, setUsername] = useState('');
@@ -27,12 +26,16 @@ export default function AdminLoginForm() {
   }
 
   return (
-    <main className="flex flex-col items-center justify-center min-h-screen px-6 py-12">
-      <div className="w-full max-w-sm space-y-8">
-        <header className="text-center space-y-3">
-          <BrandLogo height={48} textClassName="text-xl" />
-          <h1 className="text-xl font-bold text-[#2D5A3D]">관리자 로그인</h1>
+    <main className="flex flex-col items-center justify-center min-h-screen px-5 py-12">
+      <div className="w-full max-w-md overflow-hidden rounded-[18px] border border-[#E8E4DA] bg-white shadow-card">
+        <header className="green-band px-6 py-8 text-center">
+          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-[#D9BD84] to-[#A8833F] font-serif text-xl font-bold text-[#1C3A27]">
+            해
+          </span>
+          <h1 className="font-serif text-2xl font-bold text-[#F6F2E4]">해율여권 관리</h1>
+          <p className="mt-1 text-sm text-[#ECD9AE]">관리자 로그인</p>
         </header>
+        <div className="space-y-6 p-6 sm:p-8">
 
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-[15px] whitespace-pre-line">
@@ -85,6 +88,7 @@ export default function AdminLoginForm() {
             {loading ? '로그인 중...' : '로그인'}
           </button>
         </form>
+        </div>
       </div>
     </main>
   );

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans_KR } from "next/font/google";
+import { Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
 import "./globals.css";
 import { STORE_NAMES, IS_SINGLE_STORE } from "@/lib/storeAccents";
 
@@ -7,6 +7,14 @@ const notoSansKR = Noto_Sans_KR({
   subsets: ["latin"],
   weight: ["300", "400", "500", "700"],
   variable: "--font-noto-sans-kr",
+  display: "swap",
+});
+
+// 제목·핵심 숫자에 쓰는 명조체 (매장관리 프로그램과 같은 글꼴)
+const notoSerifKR = Noto_Serif_KR({
+  subsets: ["latin"],
+  weight: ["700"],
+  variable: "--font-noto-serif-kr",
   display: "swap",
 });
 
@@ -37,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className={`${notoSansKR.variable} h-full`}>
+    <html lang="ko" className={`${notoSansKR.variable} ${notoSerifKR.variable} h-full`}>
       <body className="min-h-full flex flex-col bg-[#FAFAF5] text-[#2C2C2C] font-[family-name:var(--font-noto-sans-kr)] antialiased">
         {children}
       </body>

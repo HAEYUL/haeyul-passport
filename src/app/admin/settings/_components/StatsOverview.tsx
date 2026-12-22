@@ -35,9 +35,9 @@ const PERIOD_OPTIONS: { key: Period; label: string }[] = [
 
 function ChartCard({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="bg-white rounded-2xl p-5 shadow-sm border border-[#E8E4DA] space-y-4">
+    <section className="bg-white rounded-2xl p-5 shadow-card border border-[#E8E4DA] space-y-4">
       <div>
-        <h3 className="text-base font-semibold text-[#2D5A3D]">{title}</h3>
+        <h3 className="text-base font-serif font-bold text-[#1C3A27]">{title}</h3>
         {description && <p className="text-xs text-[#6B6B5E] mt-0.5">{description}</p>}
       </div>
       {children}
@@ -102,7 +102,7 @@ function PeriodSelector({
   onDateToChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 bg-white rounded-2xl p-4 shadow-sm border border-[#E8E4DA]">
+    <div className="flex flex-wrap items-center gap-3 bg-white rounded-2xl p-4 shadow-card border border-[#E8E4DA]">
       <div className="flex gap-2">
         {PERIOD_OPTIONS.map((opt) => (
           <button
@@ -119,7 +119,7 @@ function PeriodSelector({
           </button>
         ))}
       </div>
-      <div className="flex items-center gap-2 text-sm">
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 text-sm">
         <input
           type="date"
           value={dateFrom}
@@ -324,8 +324,8 @@ function RewardUsageSection({ storeId }: { storeId: string | null }) {
               ],
             }))}
           />
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm min-w-[480px]">
+          <div className="rtable-sm overflow-x-auto">
+            <table className="rtable w-full text-sm min-w-[480px]">
               <thead>
                 <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
                   <th className="px-3 py-2 font-medium">할인권</th>
@@ -340,14 +340,14 @@ function RewardUsageSection({ storeId }: { storeId: string | null }) {
                   const rate = r.totalIssued > 0 ? Math.round((r.totalUsed / r.totalIssued) * 1000) / 10 : 0;
                   return (
                     <tr key={r.ruleId} className="border-b border-[#F0EDE6] last:border-0">
-                      <td className="px-3 py-2 text-[#333]">
+                      <td className="rt-title px-3 py-2 text-[#333]">
                         {r.amount.toLocaleString()}원
                         <span className="text-xs text-[#6B6B5E] ml-1">({r.thresholdVisits}회)</span>
                       </td>
-                      <td className="px-3 py-2 text-right text-[#2D5A3D] font-semibold">{r.totalIssued}</td>
-                      <td className="px-3 py-2 text-right text-[#6B6B5E]">{r.totalUsed}</td>
-                      <td className="px-3 py-2 text-right text-[#8A5800]">{r.totalUnused}</td>
-                      <td className="px-3 py-2 text-right font-semibold text-[#333]">{rate}%</td>
+                      <td data-label="발급 수" className="px-3 py-2 text-right text-[#2D5A3D] font-semibold">{r.totalIssued}</td>
+                      <td data-label="사용 완료" className="px-3 py-2 text-right text-[#6B6B5E]">{r.totalUsed}</td>
+                      <td data-label="미사용" className="px-3 py-2 text-right text-[#8A5800]">{r.totalUnused}</td>
+                      <td data-label="사용률" className="px-3 py-2 text-right font-semibold text-[#333]">{rate}%</td>
                     </tr>
                   );
                 })}
@@ -433,8 +433,8 @@ function LongAbsentDrilldown({
       ) : items.length === 0 ? (
         <p className="text-sm text-[#6B6B5E]">해당하는 고객이 없습니다.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm min-w-[560px]">
+        <div className="rtable-md overflow-x-auto">
+          <table className="rtable w-full text-sm min-w-[560px]">
             <thead>
               <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
                 <th className="px-3 py-2 font-medium">고객명</th>
@@ -448,14 +448,14 @@ function LongAbsentDrilldown({
             <tbody>
               {items.map((it) => (
                 <tr key={it.customerId} className="border-b border-[#F0EDE6] last:border-0">
-                  <td className="px-3 py-2 font-medium text-[#2D5A3D] whitespace-nowrap">{it.name}</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-[#333]">{it.tierLabel}</td>
-                  <td className="px-3 py-2 text-right text-[#333]">{it.visitCount}회</td>
-                  <td className="px-3 py-2 whitespace-nowrap text-[#6B6B5E]">
+                  <td className="rt-title px-3 py-2 font-medium text-[#2D5A3D] whitespace-nowrap">{it.name}</td>
+                  <td data-label="현재 등급" className="px-3 py-2 whitespace-nowrap text-[#333]">{it.tierLabel}</td>
+                  <td data-label="누적 방문" className="px-3 py-2 text-right text-[#333]">{it.visitCount}회</td>
+                  <td data-label="최근 방문일" className="px-3 py-2 whitespace-nowrap text-[#6B6B5E]">
                     {it.recentVisitDate ? formatDateKR(it.recentVisitDate) : '-'}
                   </td>
-                  <td className="px-3 py-2 text-right text-[#D4442A] font-semibold">{it.daysSinceVisit}일</td>
-                  <td className="px-3 py-2 text-right text-[#8A5800]">{it.availableRewards}개</td>
+                  <td data-label="미방문 일수" className="px-3 py-2 text-right text-[#D4442A] font-semibold">{it.daysSinceVisit}일</td>
+                  <td data-label="사용 가능 할인권" className="px-3 py-2 text-right text-[#8A5800]">{it.availableRewards}개</td>
                 </tr>
               ))}
             </tbody>
