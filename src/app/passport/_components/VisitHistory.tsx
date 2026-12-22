@@ -56,7 +56,7 @@ export default function VisitHistory({ onBack }: VisitHistoryProps) {
 
   return (
     <main className="flex flex-col min-h-screen px-6 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-6">
+      <div className="w-full max-w-[440px] md:max-w-[760px] mx-auto space-y-6">
         {/* 뒤로 가기 */}
         <button
           onClick={onBack}
@@ -69,10 +69,10 @@ export default function VisitHistory({ onBack }: VisitHistoryProps) {
         </button>
 
         {/* 타이틀 */}
-        <h1 className="text-2xl font-bold text-[#2D5A3D]">방문기록 ({data.totalVisits}회)</h1>
+        <h1 className="font-serif text-[26px] font-bold text-[#1C3A27]">방문기록 ({data.totalVisits}회)</h1>
 
         {/* 요약 카드 */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-[#E8E4DA] space-y-3">
+        <div className="bg-white rounded-2xl p-5 shadow-card border border-[#E8E4DA] space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-[15px] text-[#8C8C80]">총 방문 횟수</span>
             <span className="text-xl font-bold text-[#2D5A3D]">{data.totalVisits}회</span>
@@ -99,11 +99,11 @@ export default function VisitHistory({ onBack }: VisitHistoryProps) {
               아직 방문 기록이 없습니다.
             </p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="grid gap-2 md:grid-cols-2">
               {data.visits.map((visit, index) => (
                 <li
                   key={`${visit.visit_date}-${visit.visit_time}`}
-                  className="flex items-center justify-between bg-white rounded-xl px-4 py-3
+                  className="flex items-center justify-between gap-2 bg-white rounded-xl px-4 py-3
                              border border-[#F0EDE6]"
                 >
                   <div className="flex items-center gap-3">
@@ -115,7 +115,7 @@ export default function VisitHistory({ onBack }: VisitHistoryProps) {
                       {formatDateKR(visit.visit_date)}
                     </span>
                   </div>
-                  <span className="text-sm text-[#8C8C80]">{visit.storeName}</span>
+                  <span className="text-right text-sm font-medium text-[#6B6B5E]">{visit.storeName}</span>
                 </li>
               ))}
             </ul>

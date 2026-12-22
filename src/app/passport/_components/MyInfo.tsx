@@ -84,7 +84,7 @@ export default function MyInfo({ customer, recentVisitDate, onBack, onUpdated, o
 
   return (
     <main className="flex flex-col min-h-screen px-6 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-6">
+      <div className="w-full max-w-[440px] md:max-w-[560px] mx-auto space-y-6">
         {/* 뒤로 가기 */}
         <button
           onClick={onBack}
@@ -98,7 +98,7 @@ export default function MyInfo({ customer, recentVisitDate, onBack, onUpdated, o
         </button>
 
         {/* 타이틀 */}
-        <h1 className="text-2xl font-bold text-[#2D5A3D]">내 정보</h1>
+        <h1 className="font-serif text-[26px] font-bold text-[#1C3A27]">내 정보</h1>
 
         {error && (
           <div className="bg-[#FFF8F0] border border-[#F0D4B8] text-[#996633] px-4 py-3 rounded-xl text-[15px]">
@@ -107,7 +107,7 @@ export default function MyInfo({ customer, recentVisitDate, onBack, onUpdated, o
         )}
 
         {/* 회원 정보 */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] space-y-3">
+        <div className="bg-white rounded-2xl p-6 shadow-card border border-[#E8E4DA] space-y-3">
           <div className="flex justify-between">
             <span className="text-[15px] text-[#8C8C80]">성함</span>
             <span className="text-[15px] font-medium text-[#333]">{customer.name}</span>
@@ -180,7 +180,7 @@ export default function MyInfo({ customer, recentVisitDate, onBack, onUpdated, o
         </div>
 
         {/* 마케팅 수신 동의 */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] space-y-3">
+        <div className="bg-white rounded-2xl p-6 shadow-card border border-[#E8E4DA] space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-base font-medium text-[#333]">혜택 및 소식 수신</p>

@@ -102,12 +102,12 @@ export default function AuditLogView() {
           ))}
         </div>
       ) : logs.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] text-center">
           <p className="text-[15px] text-[#6B6B5E]">조건에 맞는 활동 이력이 없습니다.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto bg-white rounded-2xl shadow-sm border border-[#E8E4DA]">
-          <table className="w-full text-sm min-w-[720px]">
+        <div className="rtable-md overflow-x-auto bg-white rounded-2xl shadow-card border border-[#E8E4DA]">
+          <table className="rtable w-full text-sm min-w-[720px]">
             <thead>
               <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
                 <th className="px-4 py-3 font-medium">시각</th>
@@ -120,15 +120,15 @@ export default function AuditLogView() {
             <tbody>
               {logs.map((log) => (
                 <tr key={log.id} className="border-b border-[#F0EDE6] last:border-0">
-                  <td className="px-4 py-3 text-[#6B6B5E] whitespace-nowrap">{formatDateTimeKR(log.createdAt)}</td>
-                  <td className="px-4 py-3 font-semibold text-[#2D5A3D] whitespace-nowrap">
+                  <td className="rt-title px-4 py-3 text-[#6B6B5E] whitespace-nowrap">{formatDateTimeKR(log.createdAt)}</td>
+                  <td data-label="작업" className="px-4 py-3 font-semibold text-[#2D5A3D] whitespace-nowrap">
                     {ACTION_LABELS[log.action] || log.action}
                   </td>
-                  <td className="px-4 py-3 text-[#555] whitespace-nowrap">{log.targetType}</td>
-                  <td className="px-4 py-3 text-[#555] whitespace-nowrap">
+                  <td data-label="대상" className="px-4 py-3 text-[#555] whitespace-nowrap">{log.targetType}</td>
+                  <td data-label="처리자" className="px-4 py-3 text-[#555] whitespace-nowrap">
                     {log.adminUsername || <span className="text-[#999]">고객 본인</span>}
                   </td>
-                  <td className="px-4 py-3 text-[#6B6B5E]">{log.reason || '-'}</td>
+                  <td data-label="사유" className="rt-full px-4 py-3 text-[#6B6B5E]">{log.reason || '-'}</td>
                 </tr>
               ))}
             </tbody>

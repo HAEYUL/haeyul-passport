@@ -105,9 +105,9 @@ export default function DataBackup() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] space-y-4">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] space-y-4">
         <div className="space-y-1">
-          <h2 className="text-lg font-bold text-[#2D5A3D]">데이터 백업</h2>
+          <h2 className="font-serif text-lg font-bold text-[#1C3A27]">데이터 백업</h2>
           <p className="text-sm text-[#6B6B5E] leading-relaxed">
             전체 고객 명단(이름·전화번호·생년월일 등)과 할인권 발급/사용 현황을 엑셀(CSV) 파일로 내려받습니다.
             혹시라도 해율여권 프로그램 자체에 문제가 생기더라도, 전화번호를 기준으로 다른 곳에서 다시 활용할 수
@@ -122,7 +122,7 @@ export default function DataBackup() {
           className="px-5 py-3 rounded-xl text-sm font-semibold bg-[#2D5A3D] text-white
                      hover:bg-[#245032] hover:shadow-md transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {loading ? '백업 파일 준비 중...' : '📥 백업 파일 다운로드 (2개 파일)'}
+          {loading ? '백업 파일 준비 중...' : '백업 파일 다운로드 (2개 파일)'}
         </button>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
@@ -135,7 +135,7 @@ export default function DataBackup() {
         )}
 
         <p className="text-xs text-[#999]">
-          ⚠️ 이 파일에는 고객 개인정보가 그대로 담겨 있습니다. 다운로드한 파일은 외부에 공유하지 마시고, 안전한
+          이 파일에는 고객 개인정보가 그대로 담겨 있습니다. 다운로드한 파일은 외부에 공유하지 마시고, 안전한
           곳에 보관해 주세요.
         </p>
       </div>

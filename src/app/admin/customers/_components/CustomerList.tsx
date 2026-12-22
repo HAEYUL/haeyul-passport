@@ -15,7 +15,9 @@ import {
 import { formatDateKR, getTodayKST, maskPhone } from '@/lib/utils';
 import { getAllTiers, getVisitTierInfo, type VisitTierKey } from '@/lib/tiers';
 import { getStoreAdminColor } from '@/lib/storeColors';
-import AdminNav from '../../_components/AdminNav';
+import AdminShell from '../../_components/AdminShell';
+import TabPill, { tabPillClass, TabIcon } from '../../_components/TabPill';
+import Icon, { type IconName } from '@/components/Icon';
 import StoreFilterBar from '../../_components/StoreFilterBar';
 import ManualRegisterModal from './ManualRegisterModal';
 
@@ -233,6 +235,16 @@ function exportCustomersCsv(customers: CustomerListItem[], filter: CustomerListF
   URL.revokeObjectURL(url);
 }
 
+const FILTER_LINKS: { filter: CustomerListFilter; label: string; icon: IconName }[] = [
+  { filter: 'tier', label: '등급', icon: 'chart' },
+  { filter: 'birthdayThisMonth', label: '이번달 생일', icon: 'cake' },
+  { filter: 'visitedStore', label: '매장별 방문자', icon: 'store' },
+  { filter: 'missingBirthDate', label: '생일 미입력', icon: 'pen' },
+  { filter: 'allStoresCompleted', label: '세 매장 완주', icon: 'medal' },
+  { filter: 'oneStoreLeft', label: '한 곳만 남은 고객', icon: 'pin' },
+  { filter: 'tierUpThisMonth', label: '이번달 등급승급', icon: 'trend' },
+];
+
 export default function CustomerList() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -330,19 +342,22 @@ export default function CustomerList() {
   }
 
   return (
-    <main className="flex flex-col min-h-screen px-6 py-8 bg-[#FAFAF8]">
-      <div className="w-full max-w-4xl mx-auto space-y-6">
-        <header className="bg-gradient-to-r from-[#2D5A3D] to-[#1F3D2A] rounded-2xl px-6 py-8 text-white shadow-lg">
-          <h1 className="text-3xl font-extrabold mb-1">👥 {title}</h1>
-          <p className="text-[#E8F0E6] text-sm font-medium">{description}</p>
+    <>
+    <AdminShell
+      active={filter === 'vip' ? 'vip' : 'customers'}
+      eyebrow="CUSTOMERS"
+      title={title}
+      description={
+        <>
+          {description}
           {filter !== 'all' && (
-            <Link href="/admin/customers" className="inline-flex text-sm font-semibold text-[#B8E8C8] hover:text-white underline underline-offset-2 mt-2">
+            <Link href="/admin/customers" className="mt-1 block w-fit font-semibold text-[#2D5A3D] underline underline-offset-2">
               ← 전체 고객으로 돌아가기
             </Link>
           )}
-        </header>
-
-        <AdminNav active="customers" />
+        </>
+      }
+    >
 
         <StoreFilterBar value={storeId} onChange={setStoreId} />
 
@@ -353,94 +368,24 @@ export default function CustomerList() {
               { label: '수신동의', value: true },
               { label: '수신미동의', value: false },
             ] as const).map((opt) => (
-              <button
+              <TabPill
                 key={String(opt.value)}
-                type="button"
+                label={opt.label}
+                active={marketingConsent === opt.value}
                 onClick={() => setMarketingConsent(opt.value)}
-                className={`min-h-[44px] inline-flex items-center px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-200 ${
-                  marketingConsent === opt.value
-                    ? 'bg-[#2D5A3D] text-white'
-                    : 'bg-white text-[#2D5A3D] border-2 border-[#D4D0C8] hover:bg-[#F5F5EC]'
-                }`}
-              >
-                {opt.label}
-              </button>
+              />
             ))}
           </div>
         )}
 
         {!isTierMenu && (
-          <div className="flex flex-wrap gap-2.5">
-            <Link
-              href="/admin/customers?filter=tier"
-              className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-1 ${
-                filter === 'tier'
-                  ? 'bg-[#2D5A3D] text-white shadow-md'
-                  : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-              }`}
-            >
-              📊 등급
-            </Link>
-            <Link
-              href="/admin/customers?filter=birthdayThisMonth"
-              className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-1 ${
-                filter === 'birthdayThisMonth'
-                  ? 'bg-[#2D5A3D] text-white shadow-md'
-                  : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-              }`}
-            >
-              🎂 이번달 생일
-            </Link>
-            <Link
-              href="/admin/customers?filter=visitedStore"
-              className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-1 ${
-                filter === 'visitedStore'
-                  ? 'bg-[#2D5A3D] text-white shadow-md'
-                  : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-              }`}
-            >
-              🏪 매장별 방문자
-            </Link>
-            <Link
-              href="/admin/customers?filter=missingBirthDate"
-              className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-1 ${
-                filter === 'missingBirthDate'
-                  ? 'bg-[#2D5A3D] text-white shadow-md'
-                  : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-              }`}
-            >
-              🎈 생일 미입력
-            </Link>
-            <Link
-              href="/admin/customers?filter=allStoresCompleted"
-              className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-1 ${
-                filter === 'allStoresCompleted'
-                  ? 'bg-[#2D5A3D] text-white shadow-md'
-                  : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-              }`}
-            >
-              🏅 세 매장 완주
-            </Link>
-            <Link
-              href="/admin/customers?filter=oneStoreLeft"
-              className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-1 ${
-                filter === 'oneStoreLeft'
-                  ? 'bg-[#2D5A3D] text-white shadow-md'
-                  : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-              }`}
-            >
-              🧭 한 곳만 남은 고객
-            </Link>
-            <Link
-              href="/admin/customers?filter=tierUpThisMonth"
-              className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 inline-flex items-center gap-1 ${
-                filter === 'tierUpThisMonth'
-                  ? 'bg-[#2D5A3D] text-white shadow-md'
-                  : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-              }`}
-            >
-              🎉 이번달 등급승급
-            </Link>
+          <div className="flex flex-wrap gap-2">
+            {FILTER_LINKS.map((f) => (
+              <Link key={f.filter} href={`/admin/customers?filter=${f.filter}`} className={tabPillClass(filter === f.filter)}>
+                <TabIcon name={f.icon} active={filter === f.filter} />
+                {f.label}
+              </Link>
+            ))}
           </div>
         )}
 
@@ -450,11 +395,7 @@ export default function CustomerList() {
               <Link
                 key={days}
                 href={`/admin/customers?filter=longAbsent&days=${days}`}
-                className={`px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
-                  longAbsentDays === days
-                    ? 'bg-[#2D5A3D] text-white shadow-md'
-                    : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-                }`}
+                className={tabPillClass(longAbsentDays === days)}
               >
                 {days}일 이상
               </Link>
@@ -476,7 +417,7 @@ export default function CustomerList() {
 
         {error && (
           <div className="bg-[#FFF8F0] border-2 border-[#F0D4B8] text-[#996633] px-5 py-4 rounded-xl text-[15px] font-medium shadow-sm">
-            ⚠️ {error}
+            {error}
           </div>
         )}
 
@@ -497,7 +438,7 @@ export default function CustomerList() {
                                border border-[#E8E4DA] hover:bg-[#F5F5EC] transition-colors duration-200"
                   >
                     <span className="text-base font-semibold text-[#2D5A3D]">{t.label}</span>
-                    <span className="text-lg font-bold text-[#2D5A3D]">{t.count}명</span>
+                    <span className="font-serif text-lg font-bold text-[#1C3A27]">{t.count}명</span>
                   </Link>
                 </li>
               ))}
@@ -517,28 +458,28 @@ export default function CustomerList() {
               <button
                 type="button"
                 onClick={() => setShowManualRegisterModal(true)}
-                className="px-5 py-3 rounded-xl text-sm font-semibold bg-white text-[#2D5A3D] border border-[#E8E4DA]
+                className="inline-flex items-center gap-1.5 px-4 rounded-xl text-sm font-semibold bg-white text-[#2D5A3D] border border-[#E8E4DA]
                            hover:bg-[#F5F5EC] transition-all duration-200 hover:shadow-sm"
               >
-                ➕ 신규 회원 등록
+                <Icon name="user" size={16} className="text-[#A8833F]" /> 신규 회원 등록
               </button>
               <button
                 type="button"
                 onClick={handleExport}
                 disabled={!customers || customers.length === 0 || exporting}
-                className="px-5 py-3 rounded-xl text-sm font-semibold bg-white text-[#2D5A3D] border border-[#E8E4DA]
+                className="inline-flex items-center gap-1.5 px-4 rounded-xl text-sm font-semibold bg-white text-[#2D5A3D] border border-[#E8E4DA]
                            hover:bg-[#F5F5EC] transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-sm"
               >
-                {exporting ? '명단 만드는 중...' : '📊 엑셀 저장'}
+                <Icon name="save" size={16} className="text-[#A8833F]" /> {exporting ? '명단 만드는 중...' : '엑셀 저장'}
               </button>
               <button
                 type="button"
                 disabled
                 title="추후 지원 예정입니다."
-                className="px-5 py-3 rounded-xl text-sm font-semibold bg-white text-[#999] border border-[#E8E4DA]
+                className="inline-flex items-center gap-1.5 px-4 rounded-xl text-sm font-semibold bg-white text-[#999] border border-[#E8E4DA]
                            opacity-50 cursor-not-allowed"
               >
-                💭 톡
+                톡
               </button>
             </div>
             {exportMessage && <p className="text-right text-sm font-semibold text-[#2D5A3D]">{exportMessage}</p>}
@@ -550,7 +491,7 @@ export default function CustomerList() {
                 ))}
               </div>
             ) : customers.length === 0 ? (
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] text-center">
                 <p className="text-[15px] text-[#6B6B5E]">
                   {filter === 'visitedStore' && !storeId
                     ? '위에서 매장을 선택해 주세요.'
@@ -558,33 +499,33 @@ export default function CustomerList() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto bg-white rounded-2xl shadow-sm border border-[#E8E4DA]">
-                <table className="w-full text-sm min-w-[1020px]">
+              <div className="rtable-lg overflow-x-auto bg-white rounded-2xl shadow-card border border-[#E8E4DA]">
+                <table className="rtable w-full text-sm min-w-[900px]">
                   <thead>
                     <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
-                      <th className="px-4 py-3 font-medium">성함</th>
-                      <th className="px-4 py-3 font-medium">여권번호</th>
-                      <th className="px-4 py-3 font-medium">연락처</th>
-                      <th className="px-4 py-3 font-medium">가입매장</th>
-                      <th className="px-4 py-3 font-medium text-right">방문 횟수</th>
-                      <th className="px-4 py-3 font-medium">등급</th>
-                      <th className="px-4 py-3 font-medium">가입일</th>
-                      <th className="px-4 py-3 font-medium">최근 방문일</th>
-                      <th className="px-4 py-3 font-medium">수신동의</th>
+                      <th className="px-3 py-3 font-medium">성함</th>
+                      <th className="px-3 py-3 font-medium">여권번호</th>
+                      <th className="px-3 py-3 font-medium">연락처</th>
+                      <th className="px-3 py-3 font-medium">가입매장</th>
+                      <th className="px-3 py-3 font-medium text-right">방문 횟수</th>
+                      <th className="px-3 py-3 font-medium">등급</th>
+                      <th className="px-3 py-3 font-medium">가입일</th>
+                      <th className="px-3 py-3 font-medium">최근 방문일</th>
+                      <th className="px-3 py-3 font-medium">수신동의</th>
                       {filter === 'vip' && (
                         <>
-                          <th className="px-4 py-3 font-medium">VIP 달성일</th>
-                          <th className="px-4 py-3 font-medium">감사 할인권</th>
-                          <th className="px-4 py-3 font-medium">관리자 메모</th>
+                          <th className="px-3 py-3 font-medium">VIP 달성일</th>
+                          <th className="px-3 py-3 font-medium">감사 할인권</th>
+                          <th className="px-3 py-3 font-medium">관리자 메모</th>
                         </>
                       )}
                       {filter === 'allStoresCompleted' && (
                         <>
-                          <th className="px-4 py-3 font-medium">완주일</th>
-                          <th className="px-4 py-3 font-medium">완주 선물</th>
+                          <th className="px-3 py-3 font-medium">완주일</th>
+                          <th className="px-3 py-3 font-medium">완주 선물</th>
                         </>
                       )}
-                      {filter === 'oneStoreLeft' && <th className="px-4 py-3 font-medium">남은 매장</th>}
+                      {filter === 'oneStoreLeft' && <th className="px-3 py-3 font-medium">남은 매장</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -594,25 +535,25 @@ export default function CustomerList() {
                         <tr
                           key={c.id}
                           onClick={() => router.push(`/admin/customers/${c.id}`)}
-                          className="border-b border-[#F0EDE6] last:border-0 cursor-pointer border-l-4
+                          className="border-b border-[#F0EDE6] last:border-b-0 cursor-pointer border-l-4
                                      hover:bg-[#F5F5EC] transition-colors duration-200"
                           style={{ borderLeftColor: storeColor.border }}
                         >
-                          <td className="px-4 py-3 font-bold text-[#2D5A3D] whitespace-nowrap">{c.name}</td>
-                          <td className="px-4 py-3 text-[#555] whitespace-nowrap">{c.customerNumber}</td>
-                          <td className="px-4 py-3 font-bold text-[#232320] whitespace-nowrap">{maskPhone(c.phone)}</td>
-                          <td className="px-4 py-3 font-semibold whitespace-nowrap" style={{ color: storeColor.text }}>
+                          <td className="rt-title px-4 py-3 font-bold text-[#2D5A3D] whitespace-nowrap">{c.name}</td>
+                          <td data-label="여권번호" className="px-4 py-3 text-[#555] whitespace-nowrap">{c.customerNumber}</td>
+                          <td data-label="연락처" className="px-4 py-3 font-bold text-[#232320] whitespace-nowrap">{maskPhone(c.phone)}</td>
+                          <td data-label="가입매장" className="px-4 py-3 font-semibold whitespace-nowrap" style={{ color: storeColor.text }}>
                             {c.signupStoreName}
                           </td>
-                          <td className="px-4 py-3 text-right text-[#555] whitespace-nowrap">{c.visitCount}회</td>
-                          <td className="px-4 py-3 text-[#555] whitespace-nowrap">
+                          <td data-label="방문 횟수" className="px-4 py-3 text-right text-[#555] whitespace-nowrap">{c.visitCount}회</td>
+                          <td data-label="등급" className="px-4 py-3 text-[#555] whitespace-nowrap">
                             {getVisitTierInfo(c.visitCount).label}
                           </td>
-                          <td className="px-4 py-3 text-[#6B6B5E] whitespace-nowrap">{formatDateKR(c.createdAt)}</td>
-                          <td className="px-4 py-3 text-[#6B6B5E] whitespace-nowrap">
+                          <td data-label="가입일" className="px-4 py-3 text-[#6B6B5E] whitespace-nowrap">{formatDateKR(c.createdAt)}</td>
+                          <td data-label="최근 방문일" className="px-4 py-3 text-[#6B6B5E] whitespace-nowrap">
                             {c.recentVisitDate ? formatDateKR(c.recentVisitDate) : '-'}
                           </td>
-                          <td className="px-4 py-3 whitespace-nowrap">
+                          <td data-label="수신동의" className="px-3 py-3 whitespace-nowrap">
                             {c.marketingConsent ? (
                               <span className="text-xs font-semibold text-[#2D5A3D]">동의</span>
                             ) : (
@@ -621,27 +562,27 @@ export default function CustomerList() {
                           </td>
                           {filter === 'vip' && (
                             <>
-                              <td className="px-4 py-3 whitespace-nowrap text-[#333]">
+                              <td data-label="VIP 달성일" className="px-3 py-3 whitespace-nowrap text-[#333]">
                                 {c.vipAchievedAt ? formatDateKR(c.vipAchievedAt) : '-'}
                               </td>
-                              <td className="px-4 py-3 whitespace-nowrap">
+                              <td data-label="감사 할인권" className="px-3 py-3 whitespace-nowrap">
                                 {c.giftUsed ? (
                                   <span className="text-xs text-[#6B6B5E] font-semibold">사용 완료</span>
                                 ) : (
                                   <span className="text-xs text-[#8A5800] font-semibold">미사용</span>
                                 )}
                               </td>
-                              <td className="px-4 py-3 min-w-[220px]">
+                              <td data-label="관리자 메모" className="rt-full px-4 py-3 min-w-[220px]">
                                 <AdminNoteCell customerId={c.id} note={c.adminNote} onSaved={() => fetchCustomers(query)} />
                               </td>
                             </>
                           )}
                           {filter === 'allStoresCompleted' && (
                             <>
-                              <td className="px-4 py-3 whitespace-nowrap text-[#333]">
+                              <td data-label="완주일" className="px-3 py-3 whitespace-nowrap text-[#333]">
                                 {c.allStoresCompletedAt ? formatDateKR(c.allStoresCompletedAt) : '-'}
                               </td>
-                              <td className="px-4 py-3 whitespace-nowrap">
+                              <td data-label="완주 선물" className="px-3 py-3 whitespace-nowrap">
                                 {c.allStoresGiftUsed ? (
                                   <span className="text-xs text-[#6B6B5E] font-semibold">사용 완료</span>
                                 ) : (
@@ -651,8 +592,8 @@ export default function CustomerList() {
                             </>
                           )}
                           {filter === 'oneStoreLeft' && (
-                            <td
-                              className="px-4 py-3 whitespace-nowrap font-bold"
+                            <td data-label="남은 매장"
+                              className="px-3 py-3 whitespace-nowrap font-bold"
                               style={{ color: getStoreAdminColor(c.missingStoreName || '').text }}
                             >
                               {c.missingStoreName}
@@ -667,8 +608,7 @@ export default function CustomerList() {
             )}
           </>
         )}
-      </div>
-
+    </AdminShell>
 
       {showManualRegisterModal && (
         <ManualRegisterModal
@@ -676,6 +616,6 @@ export default function CustomerList() {
           onRegistered={() => fetchCustomers(query)}
         />
       )}
-    </main>
+    </>
   );
 }

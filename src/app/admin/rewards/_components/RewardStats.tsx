@@ -20,53 +20,28 @@ import {
   type RewardRuleInput,
 } from '@/app/admin/actions';
 import { formatDateKR, getTodayKST, getMonthRange } from '@/lib/utils';
-import AdminNav from '../../_components/AdminNav';
+import AdminShell from '../../_components/AdminShell';
 import StoreFilterBar from '../../_components/StoreFilterBar';
+import TabPill from '../../_components/TabPill';
+import Icon, { type IconName } from '@/components/Icon';
 import RewardReconciliation from './RewardReconciliation';
 import { getRewardSourceShortLabel } from '@/lib/rewardSource';
 
 type Section = 'stats' | 'amountByStore' | 'reconciliation' | 'available' | 'used' | 'catalog';
 
-const SECTIONS: { key: Section; label: string; icon: string; desc: string }[] = [
-  { key: 'stats', label: '등급별 통계', icon: '📈', desc: '할인권의 발급·사용 현황' },
-  { key: 'amountByStore', label: '매장별 금액', icon: '💰', desc: '매장별 할인권 발급·사용 금액' },
+const SECTIONS: { key: Section; label: string; icon: IconName; desc: string }[] = [
+  { key: 'stats', label: '등급별 통계', icon: 'trend', desc: '할인권의 발급·사용 현황' },
+  { key: 'amountByStore', label: '매장별 금액', icon: 'coin', desc: '매장별 할인권 발급·사용 금액' },
   {
     key: 'reconciliation',
     label: '할인권 사용 대사',
-    icon: '🧾',
+    icon: 'receipt',
     desc: '기간·매장별로 사용된 할인권을 금액별로 확인해 매장 POS 기록과 대조할 수 있습니다.',
   },
-  { key: 'available', label: '사용 가능한 할인권', icon: '✅', desc: '사용 가능한 할인권 목록' },
-  { key: 'used', label: '사용 완료 할인권', icon: '✔️', desc: '사용이 완료된 할인권' },
-  { key: 'catalog', label: '할인권 규칙 관리', icon: '⚙️', desc: '할인권 규칙 설정' },
+  { key: 'available', label: '사용 가능한 할인권', icon: 'ticket', desc: '사용 가능한 할인권 목록' },
+  { key: 'used', label: '사용 완료 할인권', icon: 'check', desc: '사용이 완료된 할인권' },
+  { key: 'catalog', label: '할인권 규칙 관리', icon: 'settings', desc: '할인권 규칙 설정' },
 ];
-
-function TabButton({
-  label,
-  active,
-  onClick,
-  icon,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-  icon?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
-        active
-          ? 'bg-[#2D5A3D] text-white shadow-md'
-          : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-      }`}
-    >
-      {icon && <span>{icon}</span>}
-      {label}
-    </button>
-  );
-}
 
 function ruleLabel(s: { thresholdVisits: number; isRepeating: boolean; repeatInterval: number | null }) {
   if (s.isRepeating && s.repeatInterval) {
@@ -154,73 +129,73 @@ function StatsSection({ storeId }: { storeId: string | null }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
         <button
           type="button"
           onClick={() => openMetric('issued', '총 발급 고객 목록')}
-          className="bg-white rounded-2xl p-5 shadow-sm border border-[#E8E4DA] text-left hover:bg-[#F5F5EC] transition-colors hover:border-[#D4D0C8]"
+          className="bg-white rounded-2xl p-3 sm:p-5 shadow-card border border-[#E8E4DA] text-left hover:bg-[#F5F5EC] transition-colors hover:border-[#D4D0C8]"
         >
           <p className="text-sm text-[#6B6B5E]">총 발급</p>
-          <p className="mt-2 text-3xl font-bold text-[#2D5A3D] leading-none">{totals.issued}</p>
+          <p className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-[#2D5A3D] leading-none">{totals.issued}</p>
         </button>
         <button
           type="button"
           onClick={() => openMetric('used', '사용된 할인권 고객 목록')}
-          className="bg-white rounded-2xl p-5 shadow-sm border border-[#E8E4DA] text-left hover:bg-[#F5F5EC] transition-colors hover:border-[#D4D0C8]"
+          className="bg-white rounded-2xl p-3 sm:p-5 shadow-card border border-[#E8E4DA] text-left hover:bg-[#F5F5EC] transition-colors hover:border-[#D4D0C8]"
         >
           <p className="text-sm text-[#6B6B5E]">사용됨</p>
-          <p className="mt-2 text-3xl font-bold text-[#6B6B5E] leading-none">{totals.used}</p>
+          <p className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-[#6B6B5E] leading-none">{totals.used}</p>
         </button>
         <button
           type="button"
           onClick={() => openMetric('unused', '미사용 할인권 고객 목록')}
-          className="bg-white rounded-2xl p-5 shadow-sm border border-[#E8E4DA] text-left hover:bg-[#F5F5EC] transition-colors hover:border-[#D4D0C8]"
+          className="bg-white rounded-2xl p-3 sm:p-5 shadow-card border border-[#E8E4DA] text-left hover:bg-[#F5F5EC] transition-colors hover:border-[#D4D0C8]"
         >
           <p className="text-sm text-[#6B6B5E]">미사용</p>
-          <p className="mt-2 text-3xl font-bold text-[#8A5800] leading-none">{totals.unused}</p>
+          <p className="mt-2 text-2xl sm:text-3xl font-serif font-bold text-[#8A5800] leading-none">{totals.unused}</p>
         </button>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E8E4DA] overflow-x-auto">
-        <table className="w-full text-[15px] min-w-[420px]">
+      <div className="bg-white rounded-2xl shadow-card border border-[#E8E4DA] overflow-x-auto">
+        <table className="w-full text-[15px] min-w-[290px]">
           <thead>
             <tr className="border-b border-[#F0EDE6] text-left text-sm text-[#6B6B5E]">
-              <th className="px-5 py-3 font-medium">할인권</th>
-              <th className="px-3 py-3 font-medium text-right">발급</th>
-              <th className="px-3 py-3 font-medium text-right">사용</th>
-              <th className="px-5 py-3 font-medium text-right">미사용</th>
+              <th className="px-3 sm:px-5 py-3 font-medium">할인권</th>
+              <th className="px-1.5 sm:px-3 py-3 font-medium text-right">발급</th>
+              <th className="px-1.5 sm:px-3 py-3 font-medium text-right">사용</th>
+              <th className="px-3 sm:px-5 py-3 font-medium text-right">미사용</th>
             </tr>
           </thead>
           <tbody>
             {stats.map((s) => (
               <tr key={s.ruleId} className="border-b border-[#F0EDE6] last:border-0 hover:bg-[#F9F6F2] transition-colors">
-                <td className="px-5 py-4">
+                <td className="px-3 sm:px-5 py-4">
                   <p className="font-medium text-[#333]">{s.amount.toLocaleString()}원 할인권</p>
                   <p className="text-xs text-[#6B6B5E]">{ruleLabel(s)}</p>
                 </td>
-                <td className="px-3 py-4 text-right">
+                <td className="px-1.5 sm:px-3 py-4 text-right">
                   <button
                     type="button"
                     onClick={() => openMetric('issued', `${s.amount.toLocaleString()}원 할인권 발급 고객`, { ruleThresholdVisits: s.thresholdVisits, amount: s.amount, isRepeating: s.isRepeating, repeatInterval: s.repeatInterval })}
-                    className="inline-flex min-w-[2.5rem] justify-center rounded-md border border-[#D4D0C8] bg-[#F5F5EC] px-2 py-1 text-sm font-semibold text-[#2D5A3D] hover:bg-[#EEF2EA]"
+                    className="inline-flex min-w-[2.5rem] items-center justify-center rounded-md border border-[#D4D0C8] bg-[#F5F5EC] px-2 py-1 text-sm font-semibold text-[#2D5A3D] hover:bg-[#EEF2EA]"
                   >
                     {s.totalIssued}
                   </button>
                 </td>
-                <td className="px-3 py-4 text-right">
+                <td className="px-1.5 sm:px-3 py-4 text-right">
                   <button
                     type="button"
                     onClick={() => openMetric('used', `${s.amount.toLocaleString()}원 할인권 사용 고객`, { ruleThresholdVisits: s.thresholdVisits, amount: s.amount, isRepeating: s.isRepeating, repeatInterval: s.repeatInterval })}
-                    className="inline-flex min-w-[2.5rem] justify-center rounded-md border border-[#D4D0C8] bg-[#F5F5EC] px-2 py-1 text-sm font-semibold text-[#6B6B5E] hover:bg-[#F0F1EE]"
+                    className="inline-flex min-w-[2.5rem] items-center justify-center rounded-md border border-[#D4D0C8] bg-[#F5F5EC] px-2 py-1 text-sm font-semibold text-[#6B6B5E] hover:bg-[#F0F1EE]"
                   >
                     {s.totalUsed}
                   </button>
                 </td>
-                <td className="px-5 py-4 text-right">
+                <td className="px-3 sm:px-5 py-4 text-right">
                   <button
                     type="button"
                     onClick={() => openMetric('unused', `${s.amount.toLocaleString()}원 할인권 미사용 고객`, { ruleThresholdVisits: s.thresholdVisits, amount: s.amount, isRepeating: s.isRepeating, repeatInterval: s.repeatInterval })}
-                    className="inline-flex min-w-[2.5rem] justify-center rounded-md border border-[#EAD9B5] bg-[#FFF9F0] px-2 py-1 text-sm font-semibold text-[#8A5800] hover:bg-[#FDEFD8]"
+                    className="inline-flex min-w-[2.5rem] items-center justify-center rounded-md border border-[#EAD9B5] bg-[#FFF9F0] px-2 py-1 text-sm font-semibold text-[#8A5800] hover:bg-[#FDEFD8]"
                   >
                     {s.totalUnused}
                   </button>
@@ -232,9 +207,9 @@ function StatsSection({ storeId }: { storeId: string | null }) {
       </div>
 
       {selectedMetric && (
-        <div className="rounded-2xl border border-[#E8E4DA] bg-white p-4 shadow-sm">
+        <div className="rounded-2xl border border-[#E8E4DA] bg-white p-4 shadow-card">
           <div className="mb-3 flex items-center justify-between gap-3 border-b border-[#F0EDE6] pb-3">
-            <h3 className="text-lg font-bold text-[#2D5A3D]">{selectedMetric.title}</h3>
+            <h3 className="font-serif text-lg font-bold text-[#1C3A27]">{selectedMetric.title}</h3>
             <button type="button" onClick={() => setSelectedMetric(null)} className="text-sm text-[#6B6B5E] underline">
               닫기
             </button>
@@ -251,8 +226,8 @@ function StatsSection({ storeId }: { storeId: string | null }) {
           ) : metricCustomers.length === 0 ? (
             <p className="text-[15px] text-[#6B6B5E]">해당 조건에 맞는 고객이 없습니다.</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-sm">
+            <div className="rtable-md overflow-x-auto">
+              <table className="rtable w-full min-w-[640px] text-sm">
                 <thead>
                   <tr className="border-b border-[#F0EDE6] text-left text-[11px] font-semibold tracking-[0.03em] text-[#6B6B5E]">
                     <th className="px-3 py-2">고객명</th>
@@ -267,17 +242,17 @@ function StatsSection({ storeId }: { storeId: string | null }) {
                 <tbody>
                   {metricCustomers.map((customer) => (
                     <tr key={customer.id} className="border-b border-[#F0EDE6] last:border-0 hover:bg-[#F9F6F2] transition-colors">
-                      <td className="px-3 py-2.5 font-medium text-[#2D5A3D]">{customer.customerName}</td>
-                      <td className="px-3 py-2.5 text-[#555]">{customer.customerNumber}</td>
-                      <td className="px-3 py-2.5 text-[#555]">{customer.phone}</td>
-                      <td className="px-3 py-2.5 text-[#333]">{customer.amount.toLocaleString()}원</td>
-                      <td className="px-3 py-2.5">
+                      <td className="rt-title px-3 py-2.5 font-medium text-[#2D5A3D]">{customer.customerName}</td>
+                      <td data-label="여권번호" className="px-3 py-2.5 text-[#555]">{customer.customerNumber}</td>
+                      <td data-label="연락처" className="px-3 py-2.5 text-[#555]">{customer.phone}</td>
+                      <td data-label="할인권" className="px-3 py-2.5 text-[#333]">{customer.amount.toLocaleString()}원</td>
+                      <td data-label="상태" className="px-3 py-2.5">
                         <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-semibold ${customer.status === 'used' ? 'bg-[#F0F7F2] text-[#2D5A3D]' : 'bg-[#FFF8F0] text-[#8A5800]'}`}>
                           {customer.status === 'used' ? '사용됨' : '미사용'}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-[#555]">{customer.issuedStoreName}</td>
-                      {selectedMetric.key === 'used' && <td className="px-3 py-2.5 text-[#555]">{customer.usedStoreName || '-'}</td>}
+                      <td data-label="발급매장" className="px-3 py-2.5 text-[#555]">{customer.issuedStoreName}</td>
+                      {selectedMetric.key === 'used' && <td data-label="사용매장" className="px-3 py-2.5 text-[#555]">{customer.usedStoreName || '-'}</td>}
                     </tr>
                   ))}
                 </tbody>
@@ -377,7 +352,7 @@ function RewardUsageSection({ statusFilter, storeId }: { statusFilter: 'availabl
 
   if (items.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] text-center">
         <p className="text-[15px] text-[#6B6B5E]">
           {statusFilter === 'used' ? '사용 완료된 할인권이 없습니다.' : '사용 가능한 할인권이 없습니다.'}
         </p>
@@ -386,8 +361,8 @@ function RewardUsageSection({ statusFilter, storeId }: { statusFilter: 'availabl
   }
 
   return (
-    <div className="overflow-x-auto bg-white rounded-2xl shadow-sm border border-[#E8E4DA]">
-      <table className="w-full text-sm min-w-[720px]">
+    <div className="rtable-md overflow-x-auto bg-white rounded-2xl shadow-card border border-[#E8E4DA]">
+      <table className="rtable w-full text-sm min-w-[720px]">
         <thead>
           <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
             <th className="px-4 py-3 font-medium">고객명</th>
@@ -401,22 +376,22 @@ function RewardUsageSection({ statusFilter, storeId }: { statusFilter: 'availabl
         <tbody>
           {items.map((it) => (
             <tr key={it.id} className="border-b border-[#F0EDE6] last:border-0">
-              <td className="px-4 py-3 whitespace-nowrap font-medium text-[#2D5A3D]">{it.customerName}</td>
-              <td className="px-4 py-3 whitespace-nowrap text-[#555]">{it.customerNumber}</td>
-              <td className="px-4 py-3 whitespace-nowrap text-[#333]">
+              <td className="rt-title px-4 py-3 whitespace-nowrap font-medium text-[#2D5A3D]">{it.customerName}</td>
+              <td data-label="여권번호" className="px-4 py-3 whitespace-nowrap text-[#555]">{it.customerNumber}</td>
+              <td data-label="할인권" className="px-4 py-3 whitespace-nowrap text-[#333]">
                 {it.amount.toLocaleString()}원 <span className="text-xs text-[#6B6B5E]">({getRewardSourceShortLabel(it.source, it.thresholdVisits)})</span>
               </td>
-              <td className="px-4 py-3 whitespace-nowrap text-[#6B6B5E]">
+              <td data-label="발급일 / 발급매장" className="px-4 py-3 whitespace-nowrap text-[#6B6B5E]">
                 {formatDateKR(it.issuedAt)} · {it.issuedStoreName}
               </td>
               {statusFilter === 'used' && (
-                <td className="px-4 py-3 whitespace-nowrap text-[#6B6B5E]">
+                <td data-label="사용일 / 사용매장" className="px-4 py-3 whitespace-nowrap text-[#6B6B5E]">
                   {it.usedAt ? formatDateKR(it.usedAt) : '-'}
                   {it.usedStoreName && ` · ${it.usedStoreName}`}
                 </td>
               )}
               {statusFilter === 'used' && (
-                <td className="px-4 py-3 text-right">
+                <td data-label="관리" className="px-4 py-3 text-right">
                   <RestoreRewardControl customerRewardId={it.id} onRestored={fetchData} />
                 </td>
               )}
@@ -552,7 +527,7 @@ function RuleRow({ item, onChanged }: { item: RewardRuleAdminItem; onChanged: ()
 
   if (editing) {
     return (
-      <li className="bg-white rounded-2xl p-5 shadow-sm border border-[#2D5A3D]">
+      <li className="bg-white rounded-2xl p-5 shadow-card border border-[#2D5A3D]">
         <RuleForm
           initial={{
             thresholdVisits: item.thresholdVisits,
@@ -577,7 +552,7 @@ function RuleRow({ item, onChanged }: { item: RewardRuleAdminItem; onChanged: ()
 
   return (
     <li
-      className="bg-white rounded-2xl p-5 shadow-sm border-2 space-y-3 border-[#E8E4DA]"
+      className="bg-white rounded-2xl p-5 shadow-card border-2 space-y-3 border-[#E8E4DA]"
     >
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-2xl font-extrabold leading-tight">
@@ -644,7 +619,7 @@ function CatalogSection() {
       )}
 
       {adding ? (
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-[#2D5A3D]">
+        <div className="bg-white rounded-2xl p-5 shadow-card border border-[#2D5A3D]">
           <RuleForm
             initial={emptyRuleForm}
             submitLabel="추가"
@@ -726,8 +701,8 @@ function AmountByStoreSection() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <TabButton label="이번달" active={period === 'thisMonth'} onClick={() => setPeriod('thisMonth')} />
-        <TabButton label="기간 선택" active={period === 'custom'} onClick={() => setPeriod('custom')} />
+        <TabPill label="이번달" active={period === 'thisMonth'} onClick={() => setPeriod('thisMonth')} />
+        <TabPill label="기간 선택" active={period === 'custom'} onClick={() => setPeriod('custom')} />
         {period === 'custom' && (
           <div className="flex items-center gap-1.5 text-sm">
             <input
@@ -774,8 +749,8 @@ function AmountByStoreSection() {
             </div>
           </div>
 
-          <div className="overflow-x-auto bg-white rounded-2xl border border-[#E8E4DA]">
-            <table className="w-full text-sm min-w-[520px]">
+          <div className="rtable-md overflow-x-auto bg-white rounded-2xl border border-[#E8E4DA]">
+            <table className="rtable w-full text-sm min-w-[520px]">
               <thead>
                 <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
                   <th className="px-4 py-3 font-medium">매장</th>
@@ -791,7 +766,7 @@ function AmountByStoreSection() {
                   return (
                     <Fragment key={it.storeId}>
                       <tr className="border-b border-[#F0EDE6] last:border-0">
-                        <td className="px-4 py-3 whitespace-nowrap">
+                        <td className="rt-title px-4 py-3 whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => setExpandedStoreId(isExpanded ? null : it.storeId)}
@@ -801,10 +776,10 @@ function AmountByStoreSection() {
                             {it.storeName}
                           </button>
                         </td>
-                        <td className="px-4 py-3 text-right text-[#333]">{it.issuedAmount.toLocaleString()}원</td>
-                        <td className="px-4 py-3 text-right text-[#6B6B5E]">{it.issuedCount}건</td>
-                        <td className="px-4 py-3 text-right text-[#8A5800] font-semibold">{it.usedAmount.toLocaleString()}원</td>
-                        <td className="px-4 py-3 text-right text-[#6B6B5E]">{it.usedCount}건</td>
+                        <td data-label="발급 금액" className="px-4 py-3 text-right text-[#333]">{it.issuedAmount.toLocaleString()}원</td>
+                        <td data-label="발급 건수" className="px-4 py-3 text-right text-[#6B6B5E]">{it.issuedCount}건</td>
+                        <td data-label="사용 금액" className="px-4 py-3 text-right text-[#8A5800] font-semibold">{it.usedAmount.toLocaleString()}원</td>
+                        <td data-label="사용 건수" className="px-4 py-3 text-right text-[#6B6B5E]">{it.usedCount}건</td>
                       </tr>
                       {isExpanded && (
                         <tr className="border-b border-[#F0EDE6] last:border-0 bg-[#F8F7F2]">
@@ -850,18 +825,16 @@ export default function RewardStats() {
   const currentSection = SECTIONS.find((s) => s.key === section);
 
   return (
-    <main className="flex flex-col min-h-screen px-6 py-8 bg-[#FAFAF8]">
-      <div className="w-full max-w-2xl mx-auto space-y-6">
-        <header className="bg-gradient-to-r from-[#2D5A3D] to-[#1F3D2A] rounded-2xl px-6 py-8 text-white shadow-lg">
-          <h1 className="text-3xl font-extrabold mb-1">🎁 할인권관리</h1>
-          <p className="text-[#E8F0E6] text-sm font-medium">방문 할인권의 발급·사용 현황을 확인하고 관리할 수 있습니다.</p>
-        </header>
-
-        <AdminNav active="rewards" />
+    <AdminShell
+      active="rewards"
+      eyebrow="REWARDS"
+      title="할인권관리"
+      description="방문 할인권의 발급·사용 현황을 확인하고 관리할 수 있습니다."
+    >
 
         <div className="flex flex-wrap gap-2.5">
           {SECTIONS.map((s) => (
-            <TabButton key={s.key} label={s.label} icon={s.icon} active={section === s.key} onClick={() => setSection(s.key)} />
+            <TabPill key={s.key} label={s.label} icon={s.icon} active={section === s.key} onClick={() => setSection(s.key)} />
           ))}
         </div>
 
@@ -869,9 +842,12 @@ export default function RewardStats() {
           <StoreFilterBar value={storeId} onChange={setStoreId} />
         )}
 
-        <div className="bg-white rounded-2xl p-6 shadow-md border border-[#E8E4DA]">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA]">
           <div className="mb-5 pb-4 border-b border-[#F0EDE6]">
-            <h2 className="text-lg font-bold text-[#2D5A3D]">{currentSection?.icon} {currentSection?.label}</h2>
+            <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-[#1C3A27]">
+              {currentSection && <Icon name={currentSection.icon} className="text-[#A8833F]" />}
+              {currentSection?.label}
+            </h2>
             <p className="text-sm text-[#6B6B5E] mt-1">{currentSection?.desc}</p>
           </div>
 
@@ -882,9 +858,6 @@ export default function RewardStats() {
           {section === 'used' && <RewardUsageSection statusFilter="used" storeId={storeId} />}
           {section === 'catalog' && <CatalogSection />}
         </div>
-
-        <div className="pb-8" />
-      </div>
-    </main>
+    </AdminShell>
   );
 }

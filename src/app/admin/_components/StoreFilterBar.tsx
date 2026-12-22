@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getStores } from '@/app/admin/actions';
 import { getStoreAdminColor } from '@/lib/storeColors';
+import { tabPillClass } from './TabPill';
 import type { Store } from '@/types/database';
 
 interface StoreFilterBarProps {
@@ -36,11 +37,8 @@ export default function StoreFilterBar({ value, onChange }: StoreFilterBarProps)
       <button
         type="button"
         onClick={() => onChange(null)}
-        className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-200 ${
-          value === null
-            ? 'bg-[#2D5A3D] text-white'
-            : 'bg-white text-[#2D5A3D] border-2 border-[#D4D0C8] hover:bg-[#F5F5EC]'
-        }`}
+        aria-pressed={value === null}
+        className={tabPillClass(value === null)}
       >
         전체
       </button>
@@ -53,13 +51,14 @@ export default function StoreFilterBar({ value, onChange }: StoreFilterBarProps)
             type="button"
             onClick={() => onChange(s.id)}
             aria-pressed={selected}
-            className="min-h-[40px] px-4 py-2 rounded-xl text-sm font-semibold border-2 transition-colors duration-200"
+            className={tabPillClass(false)}
             style={
               selected
-                ? { backgroundColor: color.border, borderColor: color.border, color: '#FFFFFF' }
-                : { backgroundColor: '#FFFFFF', borderColor: color.border, color: color.text }
+                ? { backgroundColor: color.border, borderColor: color.border, color: '#FFFFFF', fontWeight: 700 }
+                : undefined
             }
           >
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: selected ? '#FFFFFF' : color.border }} />
             {s.name}
           </button>
         );

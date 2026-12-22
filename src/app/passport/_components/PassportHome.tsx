@@ -11,6 +11,8 @@ import VisitHistory from './VisitHistory';
 import MyInfo from './MyInfo';
 import NoticeDetail from './NoticeDetail';
 import BrandLogo from '@/components/BrandLogo';
+import Icon, { type IconName } from '@/components/Icon';
+import TierProgress from '@/components/passport/TierProgress';
 import StoreStamps from '@/components/passport/StoreStamps';
 import StoreMealList from '@/components/passport/StoreMealList';
 import { useAddToHome } from '@/components/passport/useAddToHome';
@@ -30,6 +32,7 @@ interface JustRecordedVisit {
 
 /** 할인권 카드에 보여줄 "가장 급한 한 줄" */
 interface CouponLine {
+  icon: IconName;
   title: string;
   sub?: string;
 }
@@ -46,18 +49,20 @@ function getCouponLine(data: PassportData, justRecorded: boolean): CouponLine {
   if (soonExpiringReward) {
     const when = soonExpiringReward.daysLeft <= 0 ? '오늘' : `${soonExpiringReward.daysLeft}일 후`;
     return {
-      title: `⏰ ${soonExpiringReward.amount.toLocaleString()}원 할인권이 ${when} 만료돼요`,
+      icon: 'clock',
+      title: `${soonExpiringReward.amount.toLocaleString()}원 할인권이 ${when} 만료돼요`,
       sub: availableRewards > 1 ? `사용할 수 있는 할인권 ${availableRewards}장` : undefined,
     };
   }
 
   if (availableRewards > 0 && !justRecorded) {
-    return { title: `🎫 사용할 수 있는 할인권 ${availableRewards}장` };
+    return { icon: 'ticket', title: `사용할 수 있는 할인권 ${availableRewards}장` };
   }
 
   if (data.signupGift?.locked) {
     return {
-      title: `🎁 가입 축하 ${data.signupGift.amount.toLocaleString()}원 할인권이 준비됐어요`,
+      icon: 'gift',
+      title: `가입 축하 ${data.signupGift.amount.toLocaleString()}원 할인권이 준비됐어요`,
       sub: '다음 방문부터 사용하실 수 있어요',
     };
   }
@@ -67,7 +72,8 @@ function getCouponLine(data: PassportData, justRecorded: boolean): CouponLine {
     const notVisited = STORE_NAMES.filter((name) => (counts.get(name) ?? 0) === 0);
     if (notVisited.length === 1) {
       return {
-        title: `🏅 ${notVisited[0]}만 가시면`,
+        icon: 'medal',
+        title: `${notVisited[0]}만 가시면`,
         sub: `${data.allStoresGiftAmount.toLocaleString()}원 완주 선물을 드려요`,
       };
     }
@@ -77,42 +83,13 @@ function getCouponLine(data: PassportData, justRecorded: boolean): CouponLine {
     // 등급이 오르는 방문(5·10·20·30회)이면 할인권과 함께 새 등급도 알려줍니다.
     const tierUp = getTierUpDefinition(data.nextCoupon.atVisit);
     return {
-      title: `🎫 다음 할인권까지 ${data.nextCoupon.visitsRemaining}번 남았어요`,
+      icon: 'ticket',
+      title: `다음 할인권까지 ${data.nextCoupon.visitsRemaining}번 남았어요`,
       sub: `${data.nextCoupon.atVisit}번째 방문에 ${data.nextCoupon.amount.toLocaleString()}원${tierUp ? ` + ${tierUp.label} 등급` : ''}`,
     };
   }
 
-  return { title: '🎫 방문할수록 할인권이 쌓여요' };
-}
-
-/**
- * 다음 등급까지 남은 방문 횟수 — 한 매장만 운영할 때 세 매장 도장 칸 자리에 보여줍니다.
- */
-function TierProgress({ tier }: { tier: VisitTierInfo }) {
-  if (tier.isMaxTier) {
-    return (
-      <p className="rounded-xl bg-[#F1EAFB] px-4 py-2.5 text-center text-[15px] font-bold text-[#5B3A96]">
-        👑 {tier.label} 고객님, 늘 감사합니다
-      </p>
-    );
-  }
-  return (
-    <div className="rounded-xl bg-[#F0F7F2] px-4 py-3 space-y-2">
-      <p className="text-center text-[15px] font-bold text-[#1F4A2E]">
-        🌱 {tier.nextTierLabel} 등급까지 {tier.visitsUntilNext}번 남았어요
-      </p>
-      <div
-        className="h-2.5 rounded-full bg-[#D9E8DD] overflow-hidden"
-        role="progressbar"
-        aria-label={`${tier.nextTierLabel} 등급까지 진행률`}
-        aria-valuenow={Math.round(tier.progressPercent)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className="h-full rounded-full bg-[#2D5A3D]" style={{ width: `${tier.progressPercent}%` }} />
-      </div>
-    </div>
-  );
+  return { icon: 'ticket', title: '방문할수록 할인권이 쌓여요' };
 }
 
 export default function PassportHome() {
@@ -286,8 +263,8 @@ export default function PassportHome() {
   const activeAlert = data.activeNotice?.kind === 'notice' ? data.activeNotice : null;
 
   return (
-    <main className="flex flex-col min-h-screen px-5 py-6">
-      <div className="w-full max-w-sm mx-auto space-y-3">
+    <main className="flex flex-col min-h-screen px-[18px] py-6 md:px-8 md:py-9">
+      <div className="w-full max-w-[440px] md:max-w-[940px] mx-auto space-y-4">
         {/* 헤더 — 가입 첫 화면과 같은 로고·문구 */}
         <header className="text-center space-y-2">
           <BrandLogo height={64} textClassName="text-3xl" />
@@ -296,7 +273,7 @@ export default function PassportHome() {
 
         {/* A. 매장 QR 확인 → 방문 기록하기 (가장 먼저) */}
         {needsRecord && (
-          <section className="bg-[#EEF5FB] border-2 border-[#2B5D8A] rounded-2xl p-4 space-y-3 text-center">
+          <section className="bg-[#EEF5FB] border-2 border-[#2B5D8A] rounded-[18px] p-4 space-y-3 text-center md:max-w-[560px] md:mx-auto">
             <p className="text-[17px] font-bold text-[#204A6E]">✓ {data.storeName ?? '매장'} 방문이 확인되었어요</p>
             <button
               onClick={handleVisit}
@@ -335,7 +312,7 @@ export default function PassportHome() {
 
         {/* B. 방금 기록한 방문 — 축하 카드 한 장 */}
         {justRecorded && (
-          <section className="bg-[#F0F7F2] border-2 border-[#8FC49F] rounded-2xl p-4 space-y-2.5 text-center" aria-live="polite">
+          <section className="bg-[#F0F7F2] border-2 border-[#8FC49F] rounded-[18px] p-4 md:max-w-[560px] md:mx-auto space-y-2.5 text-center" aria-live="polite">
             <p className="text-xl font-extrabold text-[#1F4A2E]">✓ {justRecorded.storeName} 방문이 기록되었어요</p>
             <p className="text-[17px] font-semibold text-[#1F4A2E]">오늘로 {justRecorded.visitCount}번째 방문, 감사합니다.</p>
             {justRecorded.tierUpgraded && (
@@ -346,13 +323,13 @@ export default function PassportHome() {
             )}
             {justRecorded.allStoresGiftAmount && (
               <p className="text-[17px] font-bold text-[#204A6E] bg-[#EEF5FB] rounded-xl py-2 px-3 leading-relaxed">
-                🏅 세 매장 완주를 축하드려요!<br />
+                세 매장 완주를 축하드려요!<br />
                 {justRecorded.allStoresGiftAmount.toLocaleString()}원 완주 선물이 도착했어요
               </p>
             )}
             {justRecorded.newCouponAmounts.length > 0 && (
               <p className="text-[17px] font-bold text-[#8A5800] bg-[#FFF3D6] rounded-xl py-2 px-3">
-                🎫 {justRecorded.newCouponAmounts.map((a) => `${a.toLocaleString()}원`).join(' · ')} 할인권이 도착했어요
+                {justRecorded.newCouponAmounts.map((a) => `${a.toLocaleString()}원`).join(' · ')} 할인권이 도착했어요
               </p>
             )}
             {(justRecorded.newCouponAmounts.length > 0 || justRecorded.allStoresGiftAmount) && (
@@ -380,57 +357,74 @@ export default function PassportHome() {
           </section>
         )}
 
-        {/* 고객 카드 — 이름 · 등급 · 총 방문 · 세 매장 도장 (한 매장만 운영할 때는 다음 등급까지 남은 횟수) */}
-        <section className="bg-white rounded-2xl p-4 shadow-sm border-2 border-[#A8A296] space-y-3">
-          <div className="flex items-center gap-3">
-            <Image src={data.tier.iconSrc} alt={data.tier.label} width={48} height={48} priority className="flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <h1 className="text-xl font-bold text-[#2D5A3D]">{data.customer.name} 고객님</h1>
-              <p className="text-[15px] font-semibold text-[#44443C]">
-                {data.tier.label} · 총 {data.customer.visit_count}회 방문
-                {recordedToday && <span className="text-[#2D5A3D]"> (오늘 ✓)</span>}
-              </p>
+        {/* 넓은 화면(태블릿·PC)에서는 여권 카드와 할인권·매장 안내를 좌우로 나란히 놓습니다 */}
+        <div className="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0">
+        <div className="space-y-3">
+          {/* 여권 카드 — 이름 · 등급 · 총 방문 · 다음 등급 · 세 매장 도장 */}
+          <section className="green-band rounded-[20px] p-5 md:p-6">
+            <div className="flex items-center gap-3.5">
+              <span className="grid h-[60px] w-[60px] flex-shrink-0 place-items-center rounded-2xl bg-[#FBF8F0]">
+                <Image src={data.tier.iconSrc} alt={data.tier.label} width={46} height={46} priority />
+              </span>
+              <div className="flex-1 min-w-0">
+                <h1 className="font-serif text-[23px] font-bold leading-snug text-[#F9F5EA]">{data.customer.name} 고객님</h1>
+                <p className="text-base font-semibold text-[#ECD9AE]">
+                  {data.tier.label} · 총 {data.customer.visit_count}회 방문
+                  {recordedToday && <span className="whitespace-nowrap"> (오늘 ✓)</span>}
+                </p>
+              </div>
             </div>
-          </div>
-          {IS_SINGLE_STORE ? (
-            <TierProgress tier={data.tier} />
-          ) : (
-            <StoreStamps counts={visitCounts} todayStoreNames={data.todayVisitedStoreNames} />
-          )}
-          <div className="grid grid-cols-2 gap-2">
+            <div className="mt-4 border-t border-white/20 pt-3.5">
+              <TierProgress tier={data.tier} />
+            </div>
+            {!IS_SINGLE_STORE && (
+              <div className="mt-4 border-t border-white/20 pt-3.5">
+                <StoreStamps counts={visitCounts} todayStoreNames={data.todayVisitedStoreNames} />
+              </div>
+            )}
+          </section>
+          <div className="grid grid-cols-2 gap-2.5">
             <button
               onClick={openHistory}
               type="button"
               id="btn-history"
-              className="min-h-[48px] rounded-xl border-2 border-[#2D5A3D] bg-white text-[#2D5A3D] text-base font-bold
-                         hover:bg-[#F0F7F2] active:scale-[0.98] transition-all duration-200"
+              className="flex !min-h-[56px] items-center justify-center gap-2 rounded-[14px] border border-[#D5D8D6] bg-white text-[17px] font-bold
+                         text-[#2D5A3D] shadow-card hover:bg-[#F0F7F2] active:scale-[0.98] transition-all duration-200"
             >
+              <Icon name="list" size={20} />
               방문기록
             </button>
             <button
               onClick={openMyInfo}
               type="button"
-              className="min-h-[48px] rounded-xl border-2 border-[#2D5A3D] bg-white text-[#2D5A3D] text-base font-bold
-                         hover:bg-[#F0F7F2] active:scale-[0.98] transition-all duration-200"
+              className="flex !min-h-[56px] items-center justify-center gap-2 rounded-[14px] border border-[#D5D8D6] bg-white text-[17px] font-bold
+                         text-[#2D5A3D] shadow-card hover:bg-[#F0F7F2] active:scale-[0.98] transition-all duration-200"
             >
+              <Icon name="user" size={20} />
               내 정보
             </button>
           </div>
-        </section>
+        </div>
 
+        <div className="space-y-4">
         {/* 할인권 — 가장 급한 한 줄만 */}
-        <section className="bg-[#FFF3D6] border-2 border-[#DFBE5C] rounded-2xl p-4 space-y-3 text-center">
-          <div>
-            <p className="text-[17px] font-bold text-[#8A5800] leading-relaxed">{couponLine.title}</p>
-            {couponLine.sub && <p className="text-[15px] font-medium text-[#8A5800]">{couponLine.sub}</p>}
+        <section className="rounded-[18px] border border-[#D2B578] bg-white p-[18px] space-y-3.5 shadow-card">
+          <div className="flex items-center gap-3.5">
+            <span className="grid h-12 w-12 flex-shrink-0 place-items-center rounded-xl bg-[#F5F1E8] text-[#A8833F]">
+              <Icon name={couponLine.icon} size={26} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-lg font-bold leading-snug text-[#2C2C2C]">{couponLine.title}</p>
+              {couponLine.sub && <p className="text-[15.5px] font-semibold text-[#7A5C22]">{couponLine.sub}</p>}
+            </div>
           </div>
           <button
             onClick={() => {
               window.location.href = '/passport/rewards';
             }}
             id="btn-rewards"
-            className="w-full min-h-[52px] rounded-xl bg-white border-2 border-[#DFBE5C] text-[#8A5800] text-base font-bold
-                       hover:bg-[#FCE9BC] active:scale-[0.98] transition-all duration-200"
+            className="w-full !min-h-[56px] rounded-[14px] bg-[#2D5A3D] text-white text-[17px] font-bold shadow-card
+                       hover:bg-[#245032] active:scale-[0.98] transition-all duration-200"
           >
             내 할인권 보기
           </button>
@@ -448,7 +442,7 @@ export default function PassportHome() {
                            bg-[#FBF0F4] border-[#C15B82] text-[#7D2F51]"
               >
                 <span className="w-2.5 h-2.5 rounded-full flex-shrink-0 bg-[#C15B82]" />
-                <span className="flex-1 text-[15.5px] font-bold">🎉 {activeEvent.title}</span>
+                <span className="flex-1 text-[15.5px] font-bold">{activeEvent.title}</span>
                 <span className="text-[13px] font-extrabold opacity-75 flex-shrink-0">확인 ›</span>
               </button>
             )}
@@ -468,7 +462,7 @@ export default function PassportHome() {
                 href={HOMEPAGE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center w-full min-h-[48px] rounded-xl bg-white border-2 border-[#D4D0C8]
+                className="flex items-center justify-center w-full min-h-[48px] rounded-xl bg-white border border-[#D5D8D6] shadow-card
                            text-[#2D5A3D] text-base font-bold hover:bg-[#F5F5EC] active:scale-[0.98] transition-all duration-200"
               >
                 세 매장 둘러보기
@@ -476,6 +470,8 @@ export default function PassportHome() {
             )}
           </>
         )}
+        </div>
+        </div>
 
         {/* 하단 — 알림 · 여권 안내 · 홈 화면에 추가 */}
         <footer className="pt-3 border-t border-[#E8E4DA] space-y-2">

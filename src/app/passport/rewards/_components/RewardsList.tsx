@@ -6,6 +6,7 @@ import { getRewards, confirmRewardsUse, type RewardItem } from '@/app/actions';
 import { formatDateKR, isSignupCouponLocked } from '@/lib/utils';
 import { getTierUpDefinition } from '@/lib/tiers';
 import { MAX_REWARDS_PER_PAYMENT, MAX_DISCOUNT_PERCENT_PER_TABLE } from '@/lib/constants';
+import Icon, { type IconName } from '@/components/Icon';
 import { STORE_NAMES, IS_SINGLE_STORE } from '@/lib/storeAccents';
 
 /**
@@ -14,65 +15,73 @@ import { STORE_NAMES, IS_SINGLE_STORE } from '@/lib/storeAccents';
  */
 const REWARD_CARD_STYLES = {
   visit: {
-    usableBg: 'bg-[#FFF3D6] border-[#F0D98C] shadow-sm',
+    usableBg: 'bg-[#FFF3D6] border-[#F0D98C] shadow-card',
     accentText: 'text-[#8A5800]',
     borderTop: 'border-[#F0D98C]',
     subText: 'text-[#7A5B10]',
   },
   birthday: {
-    usableBg: 'bg-[#FDEAF0] border-[#F3B8CE] shadow-sm',
+    usableBg: 'bg-[#FDEAF0] border-[#F3B8CE] shadow-card',
     accentText: 'text-[#B23A63]',
     borderTop: 'border-[#F3B8CE]',
     subText: 'text-[#9C3358]',
   },
   tierUp: {
-    usableBg: 'bg-[#E9F3EC] border-[#BFE0C8] shadow-sm',
+    usableBg: 'bg-[#E9F3EC] border-[#BFE0C8] shadow-card',
     accentText: 'text-[#1F4A2E]',
     borderTop: 'border-[#BFE0C8]',
     subText: 'text-[#1F4A2E]',
   },
   comeback: {
-    usableBg: 'bg-[#FFEADB] border-[#F0BE94] shadow-sm',
+    usableBg: 'bg-[#FFEADB] border-[#F0BE94] shadow-card',
     accentText: 'text-[#B2560C]',
     borderTop: 'border-[#F0BE94]',
     subText: 'text-[#9C4A0A]',
   },
   allStores: {
-    usableBg: 'bg-[#EEF5FB] border-[#A9C8E4] shadow-sm',
+    usableBg: 'bg-[#EEF5FB] border-[#A9C8E4] shadow-card',
     accentText: 'text-[#204A6E]',
     borderTop: 'border-[#A9C8E4]',
     subText: 'text-[#204A6E]',
   },
   signup: {
-    usableBg: 'bg-[#F1EAFB] border-[#D2BFF0] shadow-sm',
+    usableBg: 'bg-[#F1EAFB] border-[#D2BFF0] shadow-card',
     accentText: 'text-[#5B3A96]',
     borderTop: 'border-[#D2BFF0]',
     subText: 'text-[#5B3A96]',
   },
 } as const;
 
+function RewardIcon({ name }: { name: IconName }) {
+  return (
+    <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-xl bg-white/75">
+      <Icon name={name} size={22} />
+    </span>
+  );
+}
+
 function getRewardLabel(reward: RewardItem): { text: string; icon: ReactNode; kind: keyof typeof REWARD_CARD_STYLES } {
   if (reward.source === 'birthday') {
-    return { text: '생일 축하 선물', icon: <span className="text-2xl leading-none mt-0.5">🎂</span>, kind: 'birthday' };
+    return { text: '생일 축하 선물', icon: <RewardIcon name="cake" />, kind: 'birthday' };
   }
   if (reward.source === 'all_stores') {
-    return { text: '세 매장 완주 선물', icon: <span className="text-2xl leading-none mt-0.5">🏅</span>, kind: 'allStores' };
+    return { text: '세 매장 완주 선물', icon: <RewardIcon name="medal" />, kind: 'allStores' };
   }
   if (reward.source === 'signup') {
-    return { text: '가입 축하 할인권', icon: <span className="text-2xl leading-none mt-0.5">🎁</span>, kind: 'signup' };
+    return { text: '가입 축하 할인권', icon: <RewardIcon name="gift" />, kind: 'signup' };
   }
   if (reward.source === 'comeback') {
-    return { text: '다시 만나 반가워요 선물', icon: <span className="text-2xl leading-none mt-0.5">🧡</span>, kind: 'comeback' };
+    return { text: '다시 만나 반가워요 선물', icon: <RewardIcon name="star" />, kind: 'comeback' };
   }
   const tier = getTierUpDefinition(reward.thresholdVisits);
   if (tier) {
     return {
       text: `${tier.label} 등급 업그레이드 축하 선물`,
-      icon: <Image src={tier.iconSrc} alt="" width={28} height={28} className="mt-0.5" />,
+      icon: <Image src={tier.iconSrc} alt="" width={40} height={40} />,
       kind: 'tierUp',
     };
   }
-  return { text: `${reward.thresholdVisits}회 방문 기념`, icon: <span className="text-2xl leading-none mt-0.5">🎫</span>, kind: 'visit' };
+  return { text: `${reward.thresholdVisits}회 방문 기념`, icon: <RewardIcon name="ticket" />, kind: 'visit' };
 }
 
 function StatusBadge({
@@ -188,7 +197,7 @@ export default function RewardsList() {
 
   return (
     <main className="flex flex-col min-h-screen px-6 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-6">
+      <div className="w-full max-w-[440px] md:max-w-[940px] mx-auto space-y-6">
         {/* 뒤로 가기 */}
         <button
           onClick={goBack}
@@ -203,7 +212,7 @@ export default function RewardsList() {
 
         {/* 타이틀 */}
         <div>
-          <h1 className="text-2xl font-bold text-[#2D5A3D]">내 할인권함</h1>
+          <h1 className="font-serif text-[26px] font-bold text-[#1C3A27]">내 할인권함</h1>
           <p className="mt-1 text-[15px] font-medium text-[#55534A]">
             {IS_SINGLE_STORE
               ? `${STORE_NAMES[0]}에서 식사하실 때 사용하실 수 있습니다.`
@@ -228,14 +237,14 @@ export default function RewardsList() {
 
         {/* 할인권 목록 */}
         {!rewards || rewards.length === 0 ? (
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+          <div className="bg-white rounded-2xl p-6 shadow-card border border-[#E8E4DA] text-center">
             <p className="text-[17px] font-medium text-[#44443C] leading-relaxed">
               아직 받은 할인권이 없습니다.<br />
               방문을 계속하시면 할인권을 받으실 수 있어요.
             </p>
           </div>
         ) : (
-          <ul className="space-y-4">
+          <ul className="grid gap-4 md:grid-cols-2 md:items-start">
             {rewards.map((reward) => {
               const isUsable = reward.status !== 'used' && !reward.isExpired;
               // 가입 축하 할인권은 가입한 날에는 고를 수 없고, 다음 방문부터 사용합니다.
@@ -247,12 +256,12 @@ export default function RewardsList() {
               return (
                 <li
                   key={reward.id}
-                  className={`rounded-2xl p-5 space-y-3 border-2 ${
+                  className={`rounded-[18px] p-5 space-y-3 border ${
                     isUsable ? style.usableBg : 'bg-[#F5F5EC] border-[#E0E0D0]'
                   } ${isSelected ? 'ring-4 ring-[#2D5A3D] ring-offset-2' : ''}`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2">
+                    <div className={`flex items-start gap-3 ${isUsable ? style.accentText : 'text-[#6B6B5E]'}`}>
                       {rewardIcon}
                       <div>
                         <p className={`text-2xl font-extrabold leading-tight ${isUsable ? style.accentText : 'text-[#6B6B5E]'}`}>

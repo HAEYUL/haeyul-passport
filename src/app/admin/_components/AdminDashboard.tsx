@@ -10,11 +10,23 @@ import {
   type TodayVipVisitor,
 } from '@/app/admin/actions';
 import { getTodayKST, getMonthRange } from '@/lib/utils';
-import AdminNav from './AdminNav';
+import Icon, { type IconName } from '@/components/Icon';
+import AdminShell from './AdminShell';
 import StoreFilterBar from './StoreFilterBar';
 
 interface AdminDashboardProps {
   username: string;
+}
+
+/** 상세 현황 카드 공통 모양 */
+const CARD_CLASS = 'bg-white rounded-[14px] p-4 sm:p-5 shadow-card border border-[#E8E4DA]';
+
+function CardIcon({ name }: { name: IconName }) {
+  return (
+    <span className="mb-3 grid h-9 w-9 place-items-center rounded-[10px] bg-[#F5F1E8] text-[#8A6A2E]">
+      <Icon name={name} />
+    </span>
+  );
 }
 
 function StatCard({
@@ -22,67 +34,36 @@ function StatCard({
   value,
   unit,
   href,
+  icon,
   accent,
 }: {
   label: string;
   value: number;
   unit: string;
   href: string;
+  icon: IconName;
   accent?: string;
 }) {
   return (
-    <Link
-      href={href}
-      className="block bg-white rounded-2xl p-6 shadow-md border border-[#E8E4DA]
-                 hover:shadow-lg hover:scale-105 transition-all duration-200"
-    >
-      <p className="text-xs font-semibold tracking-[0.08em] text-[#6B6B5E] uppercase">{label}</p>
-      {/* 회원이 많아져 다섯 자리 이상이 되어도 숫자가 두 줄로 끊기지 않게 글자를 한 단계 줄입니다 */}
-      <p
-        className={`mt-3 whitespace-nowrap font-extrabold ${value >= 10000 ? 'text-2xl' : 'text-3xl'} ${
-          accent || 'text-[#2D5A3D]'
-        }`}
-      >
+    <Link href={href} className={`block transition-colors hover:border-[#D2B578] ${CARD_CLASS}`}>
+      <CardIcon name={icon} />
+      <p className="text-sm font-medium text-[#6B6B5E]">{label}</p>
+      <p className={`mt-0.5 whitespace-nowrap font-serif text-[26px] font-bold leading-tight ${accent || 'text-[#1C3A27]'}`}>
         {value.toLocaleString()}
-        <span className="ml-2 text-sm font-bold text-[#6B6B5E]">{unit}</span>
+        <span className="ml-1 font-sans text-sm font-medium text-[#6B6B5E]">{unit}</span>
       </p>
     </Link>
   );
 }
 
-/** 대시보드 최상단 핵심 지표용 큰 숫자 카드 */
-function HeroStatCard({
-  label,
-  value,
-  unit,
-  href,
-  theme,
-}: {
-  label: string;
-  value: number;
-  unit: string;
-  href: string;
-  /** 'reward'면 주황/노랑 계열 배경으로 "혜택" 의미를 표시합니다 */
-  theme: 'default' | 'reward';
-}) {
-  const isReward = theme === 'reward';
+/** 맨 위 초록 띠 안의 핵심 숫자 한 칸 */
+function KpiCell({ label, value, unit, href }: { label: string; value: number; unit: string; href: string }) {
   return (
-    <Link
-      href={href}
-      className={`block rounded-2xl p-6 shadow-md border transition-all duration-200 hover:shadow-lg hover:scale-105 ${
-        isReward
-          ? 'bg-gradient-to-br from-[#FFF3D6] to-[#FFF8E8] border-[#F0D98C]'
-          : 'bg-white border-[#E8E4DA]'
-      }`}
-    >
-      <p className={`text-xs font-semibold tracking-[0.08em] uppercase ${isReward ? 'text-[#8A5800]' : 'text-[#6B6B5E]'}`}>{label}</p>
-      <p
-        className={`mt-3 whitespace-nowrap font-extrabold leading-tight ${value >= 10000 ? 'text-3xl' : 'text-4xl'} ${
-          isReward ? 'text-[#8A5800]' : 'text-[#2D5A3D]'
-        }`}
-      >
+    <Link href={href} className="relative z-10 block bg-[#1C3A27]/35 px-4 py-4 transition-colors hover:bg-[#1C3A27]/0 sm:px-6 sm:py-5">
+      <p className="text-[13.5px] text-[#D5E0D7]">{label}</p>
+      <p className="mt-1 whitespace-nowrap font-serif text-[28px] font-bold leading-tight text-[#F6F2E4] sm:text-[32px]">
         {value.toLocaleString()}
-        <span className="ml-2 text-lg font-bold text-[#6B6B5E]">{unit}</span>
+        <span className="ml-1 font-sans text-sm font-medium text-[#ECD9AE]">{unit}</span>
       </p>
     </Link>
   );
@@ -120,11 +101,12 @@ function MonthlySignupCard({ storeId }: { storeId: string | null }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-md border border-[#E8E4DA]">
-      <p className="text-xs font-semibold tracking-[0.08em] text-[#6B6B5E] uppercase whitespace-nowrap">월별 신규가입</p>
-      <p className={`mt-3 whitespace-nowrap font-extrabold text-[#2D5A3D] ${(count ?? 0) >= 10000 ? 'text-2xl' : 'text-3xl'}`}>
+    <div className={CARD_CLASS}>
+      <CardIcon name="calendar" />
+      <p className="text-sm font-medium text-[#6B6B5E]">월별 신규가입</p>
+      <p className="mt-0.5 whitespace-nowrap font-serif text-[26px] font-bold leading-tight text-[#1C3A27]">
         {count === null ? '···' : count.toLocaleString()}
-        <span className="ml-2 text-sm font-bold text-[#6B6B5E]">명</span>
+        <span className="ml-1 font-sans text-sm font-medium text-[#6B6B5E]">명</span>
       </p>
       {/* 좁은 카드에서도 잘리지 않도록 달력 입력 대신 "2026년 9월" + ◀ ▶ 버튼으로 월을 고릅니다 */}
       <p className="mt-2 whitespace-nowrap text-sm font-bold text-[#333]">
@@ -190,22 +172,20 @@ export default function AdminDashboard({ username }: AdminDashboardProps) {
   const dateStr = now.toLocaleDateString('ko-KR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
   return (
-    <main className="flex flex-col min-h-screen px-6 py-8 bg-[#FAFAF8]">
-      <div className="w-full max-w-2xl mx-auto space-y-6">
-        <header className="bg-gradient-to-r from-[#2D5A3D] to-[#1F3D2A] rounded-2xl px-6 py-8 text-white shadow-lg">
-          <h1 className="text-3xl font-extrabold mb-1">📊 관리자 대시보드</h1>
-          <p className="text-[#E8F0E6] text-sm font-medium">{username}님 로그인 중</p>
-          <p className="text-[#D4DDD0] text-xs mt-2 tracking-wide">{dateStr}</p>
-        </header>
-
-        <AdminNav active="dashboard" />
+    <AdminShell
+      active="dashboard"
+      eyebrow="DASHBOARD"
+      title="대시보드"
+      description={`${dateStr} · ${username}님 로그인 중`}
+    >
 
         <StoreFilterBar value={storeId} onChange={setStoreId} />
 
         {vipVisitors.length > 0 && (
-          <div className="bg-gradient-to-r from-[#FFFDF0] to-[#FFF8E8] border-2 border-[#E8D88C] rounded-2xl px-6 py-5 shadow-sm">
-            <p className="text-[15px] font-semibold text-[#8A5800] mb-2">
-              ⭐ 오늘 방문한 VIP 고객: <span className="font-bold">{vipVisitors.map((v) => v.name).join(', ')}님</span>
+          <div className="bg-[#FBF6E9] border border-[#E3D3AC] rounded-[14px] px-5 py-4">
+            <p className="text-[15px] font-semibold text-[#8A5800] mb-1">
+              <Icon name="star" className="inline-block mr-1.5 -mt-1" />
+              오늘 방문한 VIP 고객: <span className="font-bold">{vipVisitors.map((v) => v.name).join(', ')}님</span>
             </p>
             <Link href="/admin/customers?filter=vip" className="inline-flex text-sm font-semibold text-[#8A5800] hover:text-[#6B4200] underline underline-offset-2">
               VIP 관리에서 상세 보기 →
@@ -215,61 +195,35 @@ export default function AdminDashboard({ username }: AdminDashboardProps) {
 
         {error && (
           <div className="bg-[#FFF8F0] border-2 border-[#F0D4B8] text-[#996633] px-5 py-4 rounded-xl text-[15px] font-medium shadow-sm">
-            ⚠️ {error}
+            {error}
           </div>
         )}
 
         {!stats ? (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-32 rounded-2xl bg-gradient-to-br from-[#E8E8E0] to-[#D4D0C8] animate-pulse" />
-              ))}
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="h-24 rounded-2xl bg-gradient-to-br from-[#E8E8E0] to-[#D4D0C8] animate-pulse" />
+          <div className="space-y-5">
+            <div className="h-32 rounded-[18px] bg-[#DDE5DC] animate-pulse" />
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                <div key={i} className="h-32 rounded-[14px] bg-[#E8E8E0] animate-pulse" />
               ))}
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <>
             {/* 핵심 지표 */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <HeroStatCard
-                label="전체 회원수"
-                value={stats.totalCustomers}
-                unit="명"
-                href="/admin/customers"
-                theme="default"
-              />
-              <HeroStatCard
-                label="오늘 방문"
-                value={stats.todayVisits}
-                unit="명"
-                href="/admin/customers?filter=todayVisits"
-                theme="default"
-              />
-              <HeroStatCard
-                label="이번달 발급 할인권"
-                value={stats.monthlyIssuedRewards}
-                unit="개"
-                href="/admin/rewards"
-                theme="reward"
-              />
-              <HeroStatCard
-                label="이번달 사용 할인권"
-                value={stats.monthlyUsedRewards}
-                unit="개"
-                href="/admin/rewards"
-                theme="reward"
-              />
+            <div className="green-band grid grid-cols-2 gap-px rounded-[18px] md:grid-cols-4">
+              <KpiCell label="전체 회원수" value={stats.totalCustomers} unit="명" href="/admin/customers" />
+              <KpiCell label="오늘 방문" value={stats.todayVisits} unit="명" href="/admin/customers?filter=todayVisits" />
+              <KpiCell label="이번달 발급 할인권" value={stats.monthlyIssuedRewards} unit="개" href="/admin/rewards" />
+              <KpiCell label="이번달 사용 할인권" value={stats.monthlyUsedRewards} unit="개" href="/admin/rewards" />
             </div>
 
+            <h2 className="pt-1 font-serif text-lg font-bold text-[#1C3A27]">상세 현황</h2>
             {/* 상세 지표 */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
               <StatCard
                 label="이번달 신규가입"
+                icon="user"
                 value={stats.newCustomersThisMonth}
                 unit="명"
                 href="/admin/customers?filter=newThisMonth"
@@ -277,6 +231,7 @@ export default function AdminDashboard({ username }: AdminDashboardProps) {
               <MonthlySignupCard storeId={storeId} />
               <StatCard
                 label="미사용 할인권"
+                icon="ticket"
                 value={stats.unclaimedRewards}
                 unit="개"
                 href="/admin/customers?filter=unclaimedRewards"
@@ -284,12 +239,14 @@ export default function AdminDashboard({ username }: AdminDashboardProps) {
               />
               <StatCard
                 label="오늘 할인권 사용"
+                icon="check"
                 value={stats.todayRewardsUsed}
                 unit="개"
                 href="/admin/customers?filter=todayRewardsUsed"
               />
               <StatCard
                 label="해율푸드 VIP"
+                icon="star"
                 value={stats.vipCount}
                 unit="명"
                 href="/admin/customers?filter=vip"
@@ -297,6 +254,7 @@ export default function AdminDashboard({ username }: AdminDashboardProps) {
               />
               <StatCard
                 label="장기 미방문"
+                icon="clock"
                 value={stats.longAbsentCount}
                 unit="명"
                 href="/admin/customers?filter=longAbsent&days=30"
@@ -304,6 +262,7 @@ export default function AdminDashboard({ username }: AdminDashboardProps) {
               />
               <StatCard
                 label="세 매장 완주"
+                icon="medal"
                 value={stats.allStoresCompletedCount}
                 unit="명"
                 href="/admin/customers?filter=allStoresCompleted"
@@ -311,14 +270,14 @@ export default function AdminDashboard({ username }: AdminDashboardProps) {
               />
               <StatCard
                 label="한 곳만 남은 고객"
+                icon="pin"
                 value={stats.oneStoreLeftCount}
                 unit="명"
                 href="/admin/customers?filter=oneStoreLeft"
               />
             </div>
-          </div>
+          </>
         )}
-      </div>
-    </main>
+    </AdminShell>
   );
 }

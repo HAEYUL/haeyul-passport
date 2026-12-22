@@ -7,7 +7,7 @@ import Link from 'next/link';
 export default function PrivacyPolicyPage() {
   return (
     <main className="flex flex-col min-h-screen px-6 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-6">
+      <div className="w-full max-w-[440px] md:max-w-[760px] mx-auto space-y-6">
         <Link
           href="/"
           className="flex items-center text-[#2D5A3D] text-base font-medium"
@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
         </Link>
 
         <header>
-          <h1 className="text-2xl font-bold text-[#2D5A3D]">개인정보처리방침</h1>
+          <h1 className="font-serif text-[26px] font-bold text-[#1C3A27]">개인정보처리방침</h1>
           <p className="mt-2 text-[15px] text-[#8C8C80]">
             해율푸드 방문여권
           </p>

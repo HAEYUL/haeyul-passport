@@ -17,7 +17,7 @@ export default function NoticeDetail({ notice, onBack }: NoticeDetailProps) {
 
   return (
     <main className="flex flex-col min-h-screen px-6 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-5">
+      <div className="w-full max-w-[440px] md:max-w-[640px] mx-auto space-y-5">
         <button
           onClick={onBack}
           className="flex items-center text-[#2D5A3D] text-base font-medium"
@@ -37,10 +37,10 @@ export default function NoticeDetail({ notice, onBack }: NoticeDetailProps) {
           >
             {KIND_LABEL[notice.kind]}
           </span>
-          <h1 className="text-xl font-bold text-[#2C2C2C] leading-snug">{notice.title}</h1>
+          <h1 className="font-serif text-2xl font-bold text-[#1C3A27] leading-snug">{notice.title}</h1>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-[#E8E4DA]">
+        <div className="bg-white rounded-2xl p-5 shadow-card border border-[#E8E4DA]">
           <p className="text-[16px] text-[#3A3A34] leading-relaxed whitespace-pre-line">
             {notice.body}
           </p>

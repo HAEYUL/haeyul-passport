@@ -23,18 +23,20 @@ import type { Store } from '@/types/database';
 import { formatDateKR, getTodayKST, maskPhone } from '@/lib/utils';
 import { getStoreAdminColor } from '@/lib/storeColors';
 import { getVisitTierInfo } from '@/lib/tiers';
-import AdminNav from '../../_components/AdminNav';
+import AdminShell from '../../_components/AdminShell';
 import StoreFilterBar from '../../_components/StoreFilterBar';
+import TabPill from '../../_components/TabPill';
+import Icon, { type IconName } from '@/components/Icon';
 
 type Section = 'today' | 'all' | 'duplicates' | 'mismatches' | 'suspicious' | 'manualAdd';
 
-const SECTIONS: { key: Section; label: string; icon: string; desc: string }[] = [
-  { key: 'today', label: '오늘 방문자 목록', icon: '📅', desc: '오늘 방문한 고객' },
-  { key: 'all', label: '전체 방문 기록', icon: '📋', desc: '전체 방문 기록 조회' },
-  { key: 'duplicates', label: '중복 방문 확인', icon: '⚠️', desc: '중복 방문 감지' },
-  { key: 'mismatches', label: '비정상 등록 확인', icon: '❌', desc: '데이터 불일치' },
-  { key: 'suspicious', label: '의심 활동', icon: '🚨', desc: '위치 확인 반복 실패로 차단된 기록' },
-  { key: 'manualAdd', label: '수동 방문 추가', icon: '➕', desc: '수동으로 추가' },
+const SECTIONS: { key: Section; label: string; icon: IconName; desc: string }[] = [
+  { key: 'today', label: '오늘 방문자 목록', icon: 'calendar', desc: '오늘 방문한 고객' },
+  { key: 'all', label: '전체 방문 기록', icon: 'list', desc: '전체 방문 기록 조회' },
+  { key: 'duplicates', label: '중복 방문 확인', icon: 'users', desc: '중복 방문 감지' },
+  { key: 'mismatches', label: '비정상 등록 확인', icon: 'warn', desc: '데이터 불일치' },
+  { key: 'suspicious', label: '의심 활동', icon: 'bell', desc: '위치 확인 반복 실패로 차단된 기록' },
+  { key: 'manualAdd', label: '수동 방문 추가', icon: 'pen', desc: '수동으로 추가' },
 ];
 
 const BOM = String.fromCharCode(0xfeff);
@@ -80,33 +82,6 @@ function exportVisitCsv(records: VisitRecordItem[], title: string) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-}
-
-function TabButton({
-  label,
-  active,
-  onClick,
-  icon,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-  icon?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 ${
-        active
-          ? 'bg-[#2D5A3D] text-white shadow-md'
-          : 'bg-white text-[#2D5A3D] border border-[#E8E4DA] hover:bg-[#F5F5EC] hover:border-[#D4D0C8]'
-      }`}
-    >
-      {icon && <span>{icon}</span>}
-      {label}
-    </button>
-  );
 }
 
 function CancelVisitControl({
@@ -232,11 +207,11 @@ function CustomerDetailPanel({ customerId, onClose }: { customerId: string | nul
   }
 
   return (
-    <div className="rounded-2xl border border-[#E8E4DA] bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-[#E8E4DA] bg-white p-5 shadow-card">
       <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#F0EDE6]">
         <div>
           <p className="text-[11px] uppercase tracking-[0.12em] text-[#6B6B5E]">고객 정보</p>
-          <h3 className="text-xl font-bold text-[#2D5A3D]">{detail?.customer.name ?? '고객 정보'}</h3>
+          <h3 className="text-xl font-serif font-bold text-[#1C3A27]">{detail?.customer.name ?? '고객 정보'}</h3>
         </div>
         <button type="button" onClick={onClose} className="text-sm text-[#6B6B5E] underline">
           닫기
@@ -307,15 +282,15 @@ function VisitRecordTable({
 }) {
   if (records.length === 0) {
     return (
-      <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] text-center">
         <p className="text-[15px] text-[#6B6B5E]">방문 기록이 없습니다.</p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-[#E8E4DA] bg-white shadow-sm">
-      <table className="min-w-[1200px] w-full text-[13px]">
+    <div className="rtable-lg overflow-x-auto rounded-2xl border border-[#E8E4DA] bg-white shadow-card">
+      <table className="rtable min-w-[900px] w-full text-[13px]">
         <thead className="bg-[#F6F3ED]">
           <tr className="border-b border-[#E8E4DA] text-left text-[11px] font-semibold tracking-[0.02em] text-[#6B6B5E]">
             <th className="px-3 py-2.5">순번</th>
@@ -342,11 +317,11 @@ function VisitRecordTable({
                 onClick={() => onCustomerClick(r.customerId)}
                 style={{ cursor: 'pointer' }}
               >
-                <td className="px-3 py-2.5 whitespace-nowrap text-[#555]">{index + 1}</td>
-                <td className="px-3 py-2.5 whitespace-nowrap font-semibold text-[#2D5A3D]">{r.customerName}</td>
-                <td className="px-3 py-2.5 whitespace-nowrap text-[#555]">{r.customerNumber}</td>
-                <td className="px-3 py-2.5 whitespace-nowrap text-[#555]">{maskPhone(r.phone)}</td>
-                <td className="px-3 py-2.5 whitespace-nowrap">
+                <td className="rt-hide px-3 py-2.5 whitespace-nowrap text-[#555]">{index + 1}</td>
+                <td className="rt-title px-3 py-2.5 whitespace-nowrap font-semibold text-[#2D5A3D]">{r.customerName}</td>
+                <td data-label="여권번호" className="px-3 py-2.5 whitespace-nowrap text-[#555]">{r.customerNumber}</td>
+                <td data-label="연락처" className="px-3 py-2.5 whitespace-nowrap text-[#555]">{maskPhone(r.phone)}</td>
+                <td data-label="방문매장" className="px-3 py-2.5 whitespace-nowrap">
                   <span
                     className="inline-flex rounded-full border px-2 py-1 text-[11px] font-semibold"
                     style={{
@@ -358,17 +333,17 @@ function VisitRecordTable({
                     {r.storeName}
                   </span>
                 </td>
-                <td className="px-3 py-2.5 whitespace-nowrap text-[#333]">{formatTimeKR(r.visitTime)}</td>
-                <td className="px-3 py-2.5 whitespace-nowrap text-[#333]">{r.visitCount || 0}회</td>
-                <td className="px-3 py-2.5 whitespace-nowrap">
+                <td data-label="방문시간" className="px-3 py-2.5 whitespace-nowrap text-[#333]">{formatTimeKR(r.visitTime)}</td>
+                <td data-label="총 방문횟수" className="px-3 py-2.5 whitespace-nowrap text-[#333]">{r.visitCount || 0}회</td>
+                <td data-label="등급" className="px-3 py-2.5 whitespace-nowrap">
                   <span className="inline-flex items-center rounded-full border border-[#D4D0C8] bg-[#F5F5EC] px-2 py-1 text-[11px] font-semibold text-[#2D5A3D]">
                     {tier.label}
                   </span>
                 </td>
-                <td className="px-3 py-2.5 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                <td data-label="QR위치정보" className="px-3 py-2.5 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                   <LocationBadge status={r.locationVerified} distanceMeters={r.distanceMeters} />
                 </td>
-                <td className="px-3 py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                <td data-label="취소" className="px-3 py-2.5 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                   {r.isCancelled ? (
                     <span className="text-[11px] text-[#6B6B5E]">{r.cancelReason ? `취소됨 · ${r.cancelReason}` : '취소됨'}</span>
                   ) : (
@@ -557,7 +532,7 @@ function DuplicateVisitsSection() {
       {!groups ? (
         <div className="h-40 rounded-2xl bg-[#E8E8E0] animate-pulse" />
       ) : groups.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] text-center">
           <p className="text-[15px] text-[#2D5A3D]">중복 방문 기록이 없습니다.</p>
         </div>
       ) : (
@@ -565,7 +540,7 @@ function DuplicateVisitsSection() {
           {groups.map((g) => (
             <li
               key={`${g.customerId}_${g.visitDate}_${g.storeName}`}
-              className="bg-white rounded-2xl p-5 shadow-sm border border-[#F0D4B8] space-y-3"
+              className="bg-white rounded-2xl p-5 shadow-card border border-[#F0D4B8] space-y-3"
             >
               <div className="flex items-center justify-between">
                 <div>
@@ -627,12 +602,12 @@ function MismatchesSection() {
       {!items ? (
         <div className="h-40 rounded-2xl bg-[#E8E8E0] animate-pulse" />
       ) : items.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] text-center">
           <p className="text-[15px] text-[#2D5A3D]">일치하지 않는 데이터가 없습니다.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto bg-white rounded-2xl shadow-sm border border-[#E8E4DA]">
-          <table className="w-full text-sm min-w-[560px]">
+        <div className="rtable-md overflow-x-auto bg-white rounded-2xl shadow-card border border-[#E8E4DA]">
+          <table className="rtable w-full text-sm min-w-[560px]">
             <thead>
               <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
                 <th className="px-4 py-3 font-medium">고객명</th>
@@ -645,11 +620,11 @@ function MismatchesSection() {
             <tbody>
               {items.map((it) => (
                 <tr key={it.customerId} className="border-b border-[#F0EDE6] last:border-0">
-                  <td className="px-4 py-3 whitespace-nowrap font-medium text-[#2D5A3D]">{it.customerName}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-[#555]">{it.customerNumber}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-[#555]">{it.phone}</td>
-                  <td className="px-4 py-3 text-right text-[#333]">{it.recordedVisitCount}회</td>
-                  <td className="px-4 py-3 text-right font-semibold text-[#D4442A]">
+                  <td className="rt-title px-4 py-3 whitespace-nowrap font-medium text-[#2D5A3D]">{it.customerName}</td>
+                  <td data-label="여권번호" className="px-4 py-3 whitespace-nowrap text-[#555]">{it.customerNumber}</td>
+                  <td data-label="연락처" className="px-4 py-3 whitespace-nowrap text-[#555]">{it.phone}</td>
+                  <td data-label="기록된 방문횟수" className="px-4 py-3 text-right text-[#333]">{it.recordedVisitCount}회</td>
+                  <td data-label="실제 방문기록수" className="px-4 py-3 text-right font-semibold text-[#D4442A]">
                     {it.actualVisitCount}회
                   </td>
                 </tr>
@@ -694,12 +669,12 @@ function SuspiciousActivitySection() {
       {!items ? (
         <div className="h-40 rounded-2xl bg-[#E8E8E0] animate-pulse" />
       ) : items.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-[#E8E4DA] text-center">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA] text-center">
           <p className="text-[15px] text-[#2D5A3D]">차단된 의심 활동이 없습니다.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto bg-white rounded-2xl shadow-sm border border-[#E8E4DA]">
-          <table className="w-full text-sm min-w-[620px]">
+        <div className="rtable-md overflow-x-auto bg-white rounded-2xl shadow-card border border-[#E8E4DA]">
+          <table className="rtable w-full text-sm min-w-[620px]">
             <thead>
               <tr className="border-b border-[#F0EDE6] text-left text-xs text-[#6B6B5E]">
                 <th className="px-4 py-3 font-medium">발생일시</th>
@@ -712,15 +687,15 @@ function SuspiciousActivitySection() {
             <tbody>
               {items.map((it) => (
                 <tr key={it.id} className="border-b border-[#F0EDE6] last:border-0">
-                  <td className="px-4 py-3 whitespace-nowrap text-[#555]">
+                  <td className="rt-title px-4 py-3 whitespace-nowrap text-[#555]">
                     {formatDateKR(it.createdAt)} {formatTimeKR(it.createdAt)}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap font-medium text-[#2D5A3D]">
+                  <td data-label="고객명" className="px-4 py-3 whitespace-nowrap font-medium text-[#2D5A3D]">
                     {it.customerName ?? '탈퇴한 고객'}
                   </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-[#555]">{it.phone ?? '-'}</td>
-                  <td className="px-4 py-3 whitespace-nowrap text-[#D4442A] font-semibold">{it.activityLabel}</td>
-                  <td className="px-4 py-3 text-[#555]">{it.description ?? '-'}</td>
+                  <td data-label="연락처" className="px-4 py-3 whitespace-nowrap text-[#555]">{it.phone ?? '-'}</td>
+                  <td data-label="유형" className="px-4 py-3 whitespace-nowrap text-[#D4442A] font-semibold">{it.activityLabel}</td>
+                  <td data-label="내용" className="rt-full px-4 py-3 text-[#555]">{it.description ?? '-'}</td>
                 </tr>
               ))}
             </tbody>
@@ -924,18 +899,16 @@ export default function VisitManagement() {
   const currentSection = SECTIONS.find((s) => s.key === section);
 
   return (
-    <main className="flex flex-col min-h-screen px-6 py-8 bg-[#FAFAF8]">
-      <div className="w-full max-w-4xl mx-auto space-y-6">
-        <header className="bg-gradient-to-r from-[#2D5A3D] to-[#1F3D2A] rounded-2xl px-6 py-8 text-white shadow-lg">
-          <h1 className="text-3xl font-extrabold mb-1">📋 방문관리</h1>
-          <p className="text-[#E8F0E6] text-sm font-medium">방문 기록을 조회하고, 이상 여부를 점검할 수 있습니다.</p>
-        </header>
-
-        <AdminNav active="visits" />
+    <AdminShell
+      active="visits"
+      eyebrow="VISITS"
+      title="방문관리"
+      description="방문 기록을 조회하고, 이상 여부를 점검할 수 있습니다."
+    >
 
         <div className="flex flex-wrap gap-2.5">
           {SECTIONS.map((s) => (
-            <TabButton key={s.key} label={s.label} icon={s.icon} active={section === s.key} onClick={() => setSection(s.key)} />
+            <TabPill key={s.key} label={s.label} icon={s.icon} active={section === s.key} onClick={() => setSection(s.key)} />
           ))}
         </div>
 
@@ -943,9 +916,12 @@ export default function VisitManagement() {
           <StoreFilterBar value={storeId} onChange={setStoreId} />
         )}
 
-        <div className="bg-white rounded-2xl p-6 shadow-md border border-[#E8E4DA]">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-card border border-[#E8E4DA]">
           <div className="mb-5 pb-4 border-b border-[#F0EDE6]">
-            <h2 className="text-lg font-bold text-[#2D5A3D]">{currentSection?.icon} {currentSection?.label}</h2>
+            <h2 className="flex items-center gap-2 font-serif text-lg font-bold text-[#1C3A27]">
+              {currentSection && <Icon name={currentSection.icon} className="text-[#A8833F]" />}
+              {currentSection?.label}
+            </h2>
             <p className="text-sm text-[#6B6B5E] mt-1">{currentSection?.desc}</p>
           </div>
 
@@ -956,7 +932,6 @@ export default function VisitManagement() {
           {section === 'suspicious' && <SuspiciousActivitySection />}
           {section === 'manualAdd' && <ManualAddSection />}
         </div>
-      </div>
-    </main>
+    </AdminShell>
   );
 }

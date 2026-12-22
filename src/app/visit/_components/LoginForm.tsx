@@ -39,7 +39,7 @@ export default function LoginForm({ onBack }: LoginFormProps) {
 
   return (
     <main className="flex flex-col min-h-screen px-6 py-8">
-      <div className="w-full max-w-sm mx-auto space-y-6">
+      <div className="w-full max-w-[440px] md:max-w-[560px] mx-auto space-y-6 md:rounded-[20px] md:border md:border-[#E8E4DA] md:bg-white md:p-9 md:shadow-card">
         {/* 뒤로 가기 */}
         <button
           onClick={onBack}
@@ -54,7 +54,7 @@ export default function LoginForm({ onBack }: LoginFormProps) {
 
         {/* 타이틀 */}
         <header>
-          <h1 className="text-2xl font-bold text-[#2D5A3D]">
+          <h1 className="font-serif text-[26px] font-bold text-[#1C3A27]">
             기존 여권 열기
           </h1>
           <p className="mt-2 text-[15px] text-[#8C8C80]">
